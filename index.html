@@ -267,7 +267,7 @@ button{cursor:pointer;font-family:inherit}
 (()=>{
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',{alpha:false});
 let W,H,DPR;
-function resize(){DPR=Math.min(window.__dprCap||2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+function resize(){const want=Math.min(window.__dprCap||3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*want);cv.height=Math.round(H*want);DPR=cv.width/W;ctx.setTransform(DPR,0,0,cv.height/H,0,0);try{BCACHE.clear()}catch(e){}}
 addEventListener('resize',resize);resize();
 const $=id=>document.getElementById(id);
 
@@ -1971,7 +1971,7 @@ function drawDeckCached(){const key=th+';'+pitch+';'+zoom+';'+W+';'+H+';'+DPR+';
    ctx.fillStyle='rgba(10,4,0,.3)';for(const w of boundary(cabin)){if(w.nb==='plat')continue;const i=.16,a=P(w.x1,w.y1),b=P(w.x2,w.y2),c=P(w.x2-w.nx*i,w.y2-w.ny*i),d=P(w.x1-w.nx*i,w.y1-w.ny*i);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.fill()}}
   finally{ctx=sc;hover=sh}}
  ctx.drawImage(DC,DC._x,DC._y+hover,DC._w,DC._h)}
-const BCACHE=new Map();
+const BCACHE=new Map();if(document.fonts)document.fonts.ready.then(()=>BCACHE.clear());
 function bubble(x,y,text,col){const fs=Math.round(Math.max(10,Math.min(13,12*Z))),key=fs+'|'+text;ctx.font=`italic bold ${fs}px "IM Fell English",serif`;let m=BCACHE.get(key);
  if(!m){if(BCACHE.size>400)BCACHE.clear();const lines=wrapText(text,24);m={lines,w:Math.max(...lines.map(l=>ctx.measureText(l).width))+14,lh:fs+2};BCACHE.set(key,m)}
  const {lines,w,lh}=m,h=lines.length*lh+8;for(let g=0;g<6;g++){const hit=BUBS.find(r=>Math.abs(r.x-x)<(r.w+w)/2&&y-h<r.y&&y>r.y-r.h);if(!hit)break;y=hit.y-hit.h-4}BUBS.push({x,y,w,h});
@@ -2301,7 +2301,7 @@ const CARDS=[
 ];
 function resMul(r){return(r==='plant'?plantMul():1)*(1+.1*cdn({wood:'timber',stone:'stonecut',plant:'greens',iron:'smelt'}[r]))}
 function spdMul(){return(1+.08*cdn('winds'))*(S.buf&&S.buf.wind>S.t?1.3:1)}
-function grantDraw(src){if(ENDED)return;S.draws=(S.draws||0)+1;toast(`🃏 <b>A card to draw!</b> ${src}. Tap the 🃏 to choose.`);snd('chime');updDrawBtn();save()}
+function grantDraw(src){if(ENDED)return;S.boonP=(S.boonP||0)+.25;if(S.boonP<.999)return;S.boonP-=1;S.draws=(S.draws||0)+1;toast(`🃏 <b>A card to draw!</b> ${src}. Tap the 🃏 to choose.`);snd('chime');updDrawBtn();save()}
 function updDrawBtn(){const b=$('drawBtn');if(!b)return;const h=`🃏<b>${S.draws>1?'×'+S.draws:''}</b>`;b.style.display=S.draws>0?'flex':'none';if(b._h!==h){b._h=h;b.innerHTML=h}}
 function rollCards(){const pool=CARDS.filter(c=>cdn(c.id)<c.max),n=Math.random()<.15?2:3,out=[];for(let i=0;i<n&&pool.length;i++){const c=wpick(pool.map(c=>[c,[6,3,1][c.r]]));out.push(c);pool.splice(pool.indexOf(c),1)}return out}
 function openDraw(){if(!S.draws||$('draw'))return;const cs=rollCards();if(!cs.length){S.draws=0;updDrawBtn();toast('Every card is already at its finest!');return}const d=document.createElement('div');d.className='overlay';d.id='draw';
@@ -2372,7 +2372,7 @@ function toggleRoof(){roofOn=!roofOn;$('roofBtn').textContent=roofOn?'🏠':'�
 function updVitals(){const cap=supCap(),v=s=>{const f=Math.max(0,Math.min(1,S.sup[s]/cap)),c=f<.15?'#e05a4a':f<.4?'#e0b04a':'#8ac96a';return `<div class="vb${f<.15?' bad':''}" title="${SUP[s].n}"><span><i style="height:${Math.round(f*100)}%;background:${c}"></i></span><em>${SUP[s].i}</em></div>`},nh=Object.keys(S.breach).length,ev=BOARD?'⚔️':EV?EVENTS[EV.id].i:'',bf=(S.buf.song>S.t?'🎶':'')+(S.buf.wind>S.t?'🌬️':'')+(S.buf.stroll>S.t?'🚶':'');
  const h=`<div class="vs"><span>⚡${(flow*12).toFixed(0)}<small>kn</small></span><span>👥${headcount()}/${berths()}</span>${nh||ev||bf?`<span class="${nh||BOARD?'bad':''}">${nh?'🕳️'+nh:''}${ev}${bf}</span>`:''}</div>${v('food')}${v('water')}${v('air')}`,el=$('vitals');if(el._h!==h){el._h=h;el.innerHTML=h}}
 function applyQuality(){const q=LEG.q||'auto';if(q==='low'){window.__dprCap=1;LOWFX=true}else if(q==='high'){window.__dprCap=null;LOWFX=false}else LOWFX=false;resize()}
-function perfTick(ms){if((LEG.q||'auto')!=='auto'||S.t<5||document.hidden||ms>250)return;perfAcc+=ms;perfN++;if(perfN<120)return;const avg=perfAcc/perfN;perfAcc=perfN=0;if(avg>24){if(DPR>1.6){window.__dprCap=1.5;resize()}else if(DPR>1.01){window.__dprCap=1;resize()}else if(!LOWFX)LOWFX=true}}
+function perfTick(ms){if((LEG.q||'auto')!=='auto'||S.t<5||document.hidden||ms>250)return;perfAcc+=ms;perfN++;if(perfN<120)return;const avg=perfAcc/perfN;perfAcc=perfN=0;if(avg>24){if(!LOWFX)LOWFX=true;else if(DPR>2.01){window.__dprCap=2;resize()}}}
 function openMenu(){if($('menu'))return;closeAll();closeInsp();const d=document.createElement('div');d.className='overlay';d.id='menu';const q=LEG.q||'auto',ql={auto:'Auto',high:'High',low:'Low'};
  d.innerHTML=`<div class="ecard menu"><div class="ecrest">🚂</div><div class="ekind">Voyage No. ${LEG.voyages+1} · day ${Math.max(1,Math.floor(S.t/60))}</div><h1>The Aether Express</h1>
  <button class="ebtn" data-m="resume">Resume the Voyage</button><div class="mrow"><button class="ebtn alt" data-m="book">📖 Book of Endings</button><button class="ebtn alt" data-m="fates">⚖️ Ledger of Fates</button></div>
@@ -2756,7 +2756,7 @@ function drawHat(c,x,y,t){const hat=c.hat,top=y-4.4,st=()=>{ctx.strokeStyle=OUT;
  ctx.restore()}
 
 /* ================= SPEECH BUBBLES: named, roomier, readable ================= */
-function bubble(x,y,text,col,name){const fs=Math.round(Math.max(11,Math.min(14,12.5*Z))),key=fs+'|'+(name||'')+'|'+(col||'')+'|'+text,F=`${fs}px "IM Fell English",Georgia,serif`,NF=`10.5px 'IM Fell English SC',Georgia,serif`;let m=BCACHE.get(key);
+function bubble(x,y,text,col,name){const fs=Math.round(Math.max(11,Math.min(14,12.5*Z))),key=fs+'|'+(name||'')+'|'+(col||'')+'|'+text,F=`${fs}px Georgia,"Times New Roman",serif`,NF=`10.5px 'IM Fell English SC',Georgia,serif`;let m=BCACHE.get(key);
  if(!m){if(BCACHE.size>300)BCACHE.clear();ctx.font=F;const lines=wrapText(text,27);let w=Math.max(...lines.map(l=>ctx.measureText(l).width));if(name){ctx.font=NF;w=Math.max(w,ctx.measureText(name).width+6)}m={lines,w:w+20,lh:fs+3};BCACHE.set(key,m)}
  const {lines,w,lh}=m,nh=name?12:0,h=lines.length*lh+11+nh,tx=x;
  if(!m.spr||m.dpr!==DPR){const c=document.createElement('canvas'),sc=DPR;c.width=Math.ceil((w+6)*sc);c.height=Math.ceil((h+7)*sc);const sv=ctx;ctx=c.getContext('2d');ctx.scale(sc,sc);
@@ -2765,7 +2765,7 @@ function bubble(x,y,text,col,name){const fs=Math.round(Math.max(11,Math.min(14,1
    if(name){ctx.font=NF;ctx.textAlign='left';ctx.fillStyle='#8a5a14';ctx.fillText(name,9,12.5);ctx.strokeStyle='rgba(138,90,20,.35)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(9,15);ctx.lineTo(w-9,15);ctx.stroke()}
    ctx.font=F;ctx.textAlign='center';ctx.fillStyle=col||'#2b1a0e';lines.forEach((l,k)=>ctx.fillText(l,w/2,nh+6+lh*(k+.8)))}finally{ctx=sv}m.spr=c;m.dpr=DPR}
  for(let g=0;g<6;g++){const hit=BUBS.find(r=>Math.abs(r.x-x)<(r.w+w)/2&&y-h<r.y&&y>r.y-r.h);if(!hit)break;y=hit.y-hit.h-5}
- x=Math.max(w/2+6,Math.min(W-w/2-6,x));BUBS.push({x,y,w,h});const L=x-w/2,T=y-h,tip=Math.max(L+10,Math.min(L+w-10,tx));
+ x=Math.max(w/2+6,Math.min(W-w/2-6,x));BUBS.push({x,y,w,h});const L=Math.round((x-w/2)*DPR)/DPR,T=Math.round((y-h)*DPR)/DPR;y=T+h;const tip=Math.round(Math.max(L+10,Math.min(L+w-10,tx)));
  ctx.drawImage(m.spr,L,T,m.spr.width/DPR,m.spr.height/DPR);
  ctx.beginPath();ctx.moveTo(tip-5,y-.5);ctx.lineTo(tip+(tx>x?3:-1),y+7);ctx.lineTo(tip+5,y-.5);ctx.fillStyle='#e6d2a4';ctx.fill();ctx.strokeStyle='#5a3a12';ctx.lineWidth=1.1;ctx.stroke();
  ctx.fillRect(tip-4.2,y-1.6,8.4,2.4)}
