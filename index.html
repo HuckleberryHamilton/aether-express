@@ -332,7 +332,9 @@ const EQUIP={
 var GS=.5,GSB=.5,RT={},ENDED=0,EV=null,LOWFX=false,lastPV=-1,BOARD=null;
 let LEG;try{LEG=JSON.parse(localStorage.getItem('aetherx_legacy'))}catch(e){}
 LEG=Object.assign({voyages:0,endings:{},log:[]},LEG||{});
-const saveLeg=()=>{try{localStorage.setItem('aetherx_legacy',JSON.stringify(LEG))}catch(e){}};
+let SAVEWARN=0;/* a failed save used to be swallowed silently; now the player hears about it (at most every 5 minutes) */
+const saveFail=e=>{if(Date.now()-SAVEWARN<300000)return;SAVEWARN=Date.now();try{console.error('Aether Express save failed:',e);toast('⚠️ <b>The voyage couldn’t be saved.</b> The browser’s storage may be full or switched off (private browsing?), so recent progress could be lost.')}catch(_){}};
+const saveLeg=()=>{try{localStorage.setItem('aetherx_legacy',JSON.stringify(LEG))}catch(e){saveFail(e)}};
 const tier=id=>Math.min(3,LEG.endings[id]||0);
 /* ================= STATE ================= */
 let S;
@@ -352,7 +354,7 @@ if(!S.wide&&S.cols.length===7&&S.cols.every(c=>c[0]===0&&c[1]===3)&&!(S.stats&&S
  S.cols=[];for(let x=0;x<8;x++)S.cols.push([0,4]);S.tiles=re(S.tiles);if(S.assign)S.assign=re(S.assign);if(S.hull)S.hull=re(S.hull);if(S.breach)S.breach=re(S.breach);if(S.q)for(const q of S.q){if(q.k)q.k=mv(q.k);q.site=null}}
 S.wide=1;
 S.assign=S.assign||{};S.stats=Object.assign({hauls:0,kills:0,met:0,expands:0},S.stats||{});S.goal=S.goal||0;S.lost=S.lost||{};S.lostNames=S.lostNames||[];S.hull=S.hull||{};S.breach=S.breach||{};S.xenos=S.xenos||[];S.stats.patches=S.stats.patches||0;
-const save=()=>{if(ENDED)return;S.last=Date.now();try{localStorage.setItem('aetherx',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(ENDED)return;S.last=Date.now();try{localStorage.setItem('aetherx',JSON.stringify(S))}catch(e){saveFail(e)}};
 
 /* shape helpers */
 const COLS=()=>S.cols,XN=()=>S.cols.length;
@@ -405,15 +407,6 @@ function setMode(){const m=$('mode');let h='';
 $('mode').onclick=()=>{clearModes();setMode()};
 
 function closeInsp(){inspKey=null;$('insp').style.display='none'}
-function renderInsp(){if(!inspKey||!S.tiles[inspKey]){closeInsp();return}
- const o=S.tiles[inspKey],B=BUILD[o.t],c=upCost(inspKey),max=o.lv>=5;
- let ex='';
- if(B.station){const op=OPS[inspKey],home=S.assign[inspKey]!=null?byIdx(S.assign[inspKey]):null;
-  ex=B.station==='weapon'&&!alarm?`<div>👤 On standby: <b style="font-size:13px">${home?home.s:'whoever is nearest'}</b> <i>(comes running when jellies appear)</i></div>`:`<div>👤 Operator: <b style="font-size:13px">${op?op.s:'— nobody! —'}</b>${home&&home!==op?` <i>(usually ${home.s}${home.brk>0?', on tea break':''})</i>`:''}</div>`}
- const eff={kettle:`Engine power ${(1+.4*(o.lv-1)).toFixed(1)}×`,bellows:`Production bonus +${(o.lv-1)*10}% while pumped`,horn:`${o.lv} damage per insult`,winch:`Reel speed & haul +${(o.lv-1)*30}%`,bakery:`Bakes ${(.45*o.lv).toFixed(2)} food/s from plant & wood`,condenser:`${(.3*o.lv).toFixed(2)} water/s with the engine running`,radio:`Messages ${o.lv>1?'+'+(o.lv-1)*20+'% faster':'at normal pace'} · up to ${maxJobs()} jobs at once (more at Lv 3 & 5)`,larder:`+${50*o.lv} supply storage`,brace:`Planks within 2 squares gnawed ${Math.round((1-Math.pow(.7,o.lv))*100)}% slower`}[o.t]||(B.prod?`Output ×${(1+.5*(o.lv-1)).toFixed(1)}`:B.weapon?`${B.weapon+(B.wup||0)*(o.lv-1)} damage`:'');
- setInsp(`<button class="x" data-ix>×</button><b>${B.name}</b> <small>Lv ${o.lv}/5</small><div class="d">${B.d}</div>${ex}<div>${eff}</div>${hullRow(inspKey)}
- <div class="row">${(()=>{const tq=taskOn(inspKey,'upgrade');return `<button data-iu ${max||tq||!afford(c)?'disabled':''}>${max?'Max level':tq?'Refitting… '+fmtT(tq.rem/taskRate(tq)):'Upgrade<br><small>'+costStr(c)+' · ⏱'+fmtT(Math.min(600,5+sumC(c)*.12)/GS)+'</small>'}</button>`})()}<button class="alt" data-im>Move</button><button class="alt" data-is>Sell<br><small>+½ cost</small></button></div>`);
- $('insp').style.display='block'}
 
 function unlocks(id){const u=[...Object.values(BUILD).filter(b=>b.req===id).map(b=>b.name),...Object.values(EQUIP).filter(e=>e.req===id).map(e=>e.name),...RESEARCH.filter(r=>r.req===id).map(r=>'📜 '+r.name)];return u.length?`<div class="d" style="font-style:normal;color:#5a3a14">Unlocks: ${u.join(', ')}</div>`:''}
 function render(){
@@ -595,32 +588,9 @@ const TAKE={engine:['{t} is driving?!','Who gave {t} the shovel?!','{t}, the ket
 const STEPUP=['I’ll do it! Somebody has to!','Stand aside — I’ve seen this done once.','Leave it to me!','How hard can it be?','Nobody panic! I’m panicking enough for everyone.'];
 const RETURN=['Right. I’ll take it from here.','Back from tea. Shoo.','Who touched my station?!','Thank you, that will be all.'];
 const TEA=['Tea break!','Back in a tick.','I simply must have a biscuit.','Five minutes. Perhaps six.'];
-function say(p,s){p.say={s,l:6.8}}
-function stationNeeded(k){const B=BUILD[S.tiles[k].t];if(BOARD&&B.station!=='weapon')return false;return B.station==='weapon'?alarm:true}
 function postPos(k){const [x,y]=keyXY(k);return{x:x+.5,y:y+.88}}
 function removeStation(k){cancelAt(k);if(OPS[k]){OPS[k].op=null;delete OPS[k]}for(const p of people)if(p.home===k)p.home=null;delete S.assign[k];delete GR[k];delete HEXT[k]}
 let alarm=false;
-function updJobs(dt){
- const ob=onboard();
- for(const p of ob)p.home=null;
- for(const k in S.assign){if(!S.tiles[k]||!BUILD[S.tiles[k].t].station){delete S.assign[k];continue}const p=byIdx(S.assign[k]);if(p&&ob.includes(p))p.home=k}
- // tea breaks
- const urn=sumLv('urn');
- for(const p of ob){if(p.brk>0){p.brk-=dt;if(p.brk<=0&&p.home)say(p,pick(RETURN),0);continue}
-  if(p.home&&!(alarm&&BUILD[S.tiles[p.home].t].station==='weapon')){p.brkT-=dt;if(p.brkT<=0){p.brkT=55+Math.random()*60;p.brk=Math.max(3,(18-urn*3)*(1-.2*cdn('tea')));say(p,pick(TEA),0)}}}
- for(const k in S.tiles){const B=BUILD[S.tiles[k].t];if(!B.station)continue;
-  const need=stationNeeded(k);
-  if(!need){if(OPS[k]){OPS[k].op=null;delete OPS[k]}continue}
-  const home=S.assign[k]!=null?byIdx(S.assign[k]):null,homeOK=home&&ob.includes(home)&&home.brk<=0&&(!home.op||home.op===k||S.assign[home.op]!==home.idx);
-  let cur=OPS[k];
-  if(homeOK&&cur!==home){if(cur)cur.op=null;if(home.op&&home.op!==k&&OPS[home.op]===home)delete OPS[home.op];home.op=k;OPS[k]=home;continue}
-  if(cur&&(cur.brk>0||!ob.includes(cur))){cur.op=null;delete OPS[k];cur=null}
-  if(!cur){const pp=postPos(k);let best=null,bd=1e9;
-   for(const p of ob){if(p.op||p.brk>0)continue;if(p.home&&stationNeeded(p.home)&&p.home!==k)continue;const d=Math.hypot(p.x-pp.x,p.y-pp.y);if(d<bd){bd=d;best=p}}
-   if(best){best.op=k;OPS[k]=best;
-    if(S.assign[k]==null&&!best.home&&!best.guest){S.assign[k]=best.idx;say(best,`I suppose the ${B.name} is mine now.`)}
-    else if(best!==home){say(best,pick(STEPUP));const others=ob.filter(p=>p!==best);if(others.length){const c=pick(others);setTimeout(()=>say(c,pick(TAKE[B.station]).replaceAll('{t}',best.s)),1300)}}}}}
- for(const p of ob)if(p.op&&OPS[p.op]!==p)p.op=null}
 function manned(k){const p=OPS[k];if(!p)return false;const pp=postPos(k);return Math.hypot(p.x-pp.x,p.y-pp.y)<.1}
 const walk=(x,y)=>has(x,y)&&!S.breach[x+','+y];
 function randCell(){let r;for(let n=0;n<16;n++){const x=Math.min(1+Math.floor(Math.random()*Math.max(1,XN()-1)),XN()-1),c=S.cols[x];r={x:x+.2+Math.random()*.6,y:c[0]+.2+Math.random()*(c[1]-c[0]-.4)};if(walk(Math.floor(r.x),Math.floor(r.y)))return r}return r}
@@ -760,21 +730,6 @@ const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function line(p,kind,o){const L=(p.dl&&p.dl[kind])||GDLG[kind]||GDLG.idle,v=o?o.s.replace(/^the /,''):'old thing';return pick(L).replaceAll('{O}',cap1(v)).replaceAll('{o}',v)}
 function react(ev,n=2){const ob=onboard().filter(p=>!(p.say&&p.say.l>1));ob.sort(()=>Math.random()-.5);ob.slice(0,n).forEach((p,i)=>setTimeout(()=>say(p,line(p,ev)),300+i*2800))}
 let convo=null,BT=6;
-function updBanter(dt){
- if(convo){const {a,b}=convo,ob=onboard();convo.t+=dt;
-  if(!ob.includes(a)||!ob.includes(b)||a.op){convo=null;return}
-  if(convo.st===0){a.tx=b.x+(a.x<b.x?-.45:.45);a.ty=b.y;a.wait=0;b.wait=Math.max(b.wait,1);
-   if(Math.hypot(a.x-b.x,a.y-b.y)<.75||convo.t>8){convo.st=1;convo.t=0;a.wait=9;if(!b.op)b.wait=9;a.face=b;b.face=a;say(a,line(a,'open',b))}}
-  else if(convo.st===1&&convo.t>3){say(b,line(b,'reply',a));convo.st=2;convo.t=0}
-  else if(convo.st===2&&convo.t>3){if(Math.random()<.65)say(a,line(a,'retort',b));
-   // sometimes a third person chimes in
-   if(Math.random()<.35){const c=pick(ob.filter(p=>p!==a&&p!==b&&!p.op));if(c)setTimeout(()=>say(c,line(c,'reply',a)),1800)}
-   a.face=b.face=null;convo=null;BT=8+Math.random()*10}
-  return}
- if((BT-=dt)>0)return;BT=3;
- const ob=onboard(),free=ob.filter(p=>!p.op);if(free.length<1||ob.length<2)return;
- const a=pick(free);let b=null,bd=1e9;for(const p of ob){if(p===a)continue;const d=Math.hypot(p.x-a.x,p.y-a.y)+Math.random()*2.5;if(d<bd){bd=d;b=p}}
- if(b)convo={a,b,st:0,t:0}}
 
 /* ================= 3D VIEW ================= */
 let TW=58,TH=29,Z=1,ZZ=1,th=0,pitch=.5,zoom=1,roofOn=false,hover=0,shake=0,CX=3.5,CY=1.5;
@@ -806,7 +761,6 @@ function puffTex(rgb,hi){return mkTex('p'+rgb,48,(g,r)=>{for(let i=0;i<8;i++){co
 function sprite(x,y,z,fn){const p=P(x,y,z);ctx.save();ctx.translate(p.x,p.y);ctx.scale(Z,Z);fn(p);ctx.restore();return p}
 
 
-function toggleRoof(){roofOn=!roofOn;$('roofBtn').textContent='🏠 Roof: '+(roofOn?'On':'Off')}
 $('roofBtn').onclick=toggleRoof;
 {const z=document.createElement('div');z.id='tools';z.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 104px);z-index:6;display:flex;flex-direction:column;gap:6px';
  z.innerHTML='<button class="bb" style="min-width:40px;padding:4px 0;font-size:20px" id="zin">+</button><button class="bb" style="min-width:40px;padding:4px 0;font-size:20px" id="zout">−</button><button class="bb" style="min-width:40px;padding:4px 0;font-size:14px" id="zrst">⟲</button>';
@@ -883,33 +837,9 @@ function shipC(){return P(CX,CY,10)}
 function spawnFoe(){const ej=escortJob();const big=S.t>300&&Math.random()<.35,pr=(Math.random()-.5)*H*.5,ad=W*.8;const hp=big?8:3+Math.floor(S.t/200);foes.push({x:TR.x*ad-TR.y*pr,y:TR.y*ad+TR.x*pr,hp,max:hp,big,ph:Math.random()*6,hit:0,tb:ej&&Math.random()<.6})}
 window.__spawnFoe=spawnFoe;
 function nearestFoe(){let b=null,bd=1e9;for(const f of foes){const d=Math.hypot(f.x,f.y);if(d<bd){bd=d;b=f}}return b}
-function updFoes(dt){
- if((foeT-=dt)<=0){spawnFoe();let sw=0;if(S.t>600&&Math.random()<Math.min(.45,.15+S.t/6000)){sw=1+(Math.random()<.4?1:0);for(let q=0;q<sw;q++)spawnFoe()}foeT=Math.max(8,(S.jobs.active.some(j=>j.hp!=null||j.kills)?12:28)-Math.min(12,S.t/100))+Math.random()*(20-Math.min(10,S.jobs.rep));foeT*=(RT.night?.85:1)*(RT.hallow?.8:1);toast(sw?'⚠️ A SWARM of Aether Jellies approaches!':'⚠️ An Aether Jelly approaches!')}
- const C=shipC();
- for(let q=foes.length-1;q>=0;q--){const f=foes[q];if(f.latch){updLatched(f,q,dt,C);continue}const ej0=escortJob(),tx=f.tb&&ej0&&ej0._pos?ej0._pos.x:0,ty=f.tb&&ej0&&ej0._pos?ej0._pos.y:0,d=Math.hypot(f.x-tx,f.y-ty),sp=(f.big?11:16)*dt;f.x-=(f.x-tx)/d*sp;f.y-=(f.y-ty)/d*sp+Math.sin(S.t*2+f.ph)*.2;f.hit=Math.max(0,f.hit-dt);
-  const ej=escortJob();if(ej&&ej._pos&&Math.hypot(f.x-ej._pos.x,f.y-ej._pos.y)<30){foes.splice(q,1);ej.hp--;shake=4;toast(`🎈 A jelly bumped the balloon! ${ej.hp} hit${ej.hp===1?'':'s'} left`);continue}
-  if(d<TW*1.4){if(tryLatch(f))continue;foes.splice(q,1);const lost=Math.min(S.res.plant,f.big?15:5);S.res.plant-=lost;shake=10;react('hurt');toast(`🪼 The jelly nibbled our ferns! −${Math.floor(lost)}🌿`);continue}
-  if(f.hp<=0)killFoe(q,f,C)}
- const tgt=nearestFoe();alarm=!!(tgt&&Math.hypot(tgt.x,tgt.y)<W*.85);
- for(const k in S.tiles){const o=S.tiles[k],B=BUILD[o.t];WCD[k]=Math.max(0,(WCD[k]||0)-dt);
-  if(o.t==='horn'){HEXT[k]=(HEXT[k]||0)+((alarm&&OPS[k]?1:0)-(HEXT[k]||0))*Math.min(1,dt*3);
-   const p=OPS[k];if(p){p.shout=Math.max(0,(p.shout||0)-dt)}
-   if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k]){WCD[k]=2.2;p.shout=.6;shots.push({x:HBELL[k].x-C.x,y:HBELL[k].y-C.y,f:tgt,dmg:o.lv+(p.kind==='blob'?2:0),w:pick(p.atk),sp:110});snd('honk')}}
-  else if(B.weapon&&tgt&&WCD[k]<=0&&Math.hypot(tgt.x,tgt.y)<W*.95){WCD[k]=B.rate;const [i,j]=keyXY(k),p=P(i+.5,j+.5,20);shots.push({x:p.x-C.x,y:p.y-C.y,f:tgt,dmg:B.weapon+(B.wup||0)*(o.lv-1),sp:o.t==='mortar'?200:330,big:o.t==='mortar'})}}
- for(let q=shots.length-1;q>=0;q--){const s=shots[q];if(foes.indexOf(s.f)<0){shots.splice(q,1);continue}const dx=s.f.x-s.x,dy=s.f.y-s.y,d=Math.hypot(dx,dy),sp=s.sp*dt;
-  if(d<sp+8){s.f.hp-=s.dmg*(1+.15*cdn('tongue'));s.f.hit=.3;shots.splice(q,1);ft.push({x:s.f.x,y:s.f.y-18,s:s.w?(Math.random()<.5?`−${s.dmg} 💔 hurt feelings`:`−${s.dmg} 💔`):'−'+s.dmg,l:50});continue}
-  s.x+=dx/d*sp;s.y+=dy/d*sp;s.a=Math.atan2(dy,dx)}}
 function wrapText(s,max){const w=s.split(' '),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>max){out.push(l.trim());l=x}else l+=' '+x}out.push(l.trim());return out}
 let BUBS=[];
 
-function drawFoes(t){const C=shipC();
- for(const f of foes){let x=C.x+f.x,y=C.y+f.y;const r=f.big?22:14;if(f.latch){const [i,j]=keyXY(f.latch),p=P(i+.5,j+.5,10);x=p.x;y=p.y}drawJelly(f,x,y,r,t)}
- for(const s of shots){const x=C.x+s.x,y=C.y+s.y;
-  if(s.w)bubble(x,y,s.w,'#8a1a1a');
-  else if(s.big){ctx.fillStyle='#777';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}
-  else{ctx.save();ctx.translate(x,y);ctx.rotate(s.a||0);ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(4,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(2,-3);ctx.lineTo(2,3);ctx.fill();ctx.restore()}}
- for(let q=ft.length-1;q>=0;q--){const f=ft[q];f.l--;f.y-=.5;if(f.l<=0){ft.splice(q,1);continue}const x=f.abs?f.x:C.x+f.x,y=f.abs?f.y:C.y+f.y;
-  ctx.globalAlpha=Math.min(1,f.l/20);ctx.font='bold 13px "IM Fell English",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(f.s,x,y);ctx.fillStyle='#ffd9e0';ctx.fillText(f.s,x,y);ctx.globalAlpha=1}}
 
 /* ================= EXPANSION MAP ================= */
 function ghosts(){const g=[],X=XN();
@@ -975,44 +905,6 @@ function tap(x,y){
  closeInsp();toast('Open the Build ledger to fit this plank.')}
 
 /* ================= SPRITES ================= */
-function person(c,t,moving,noShadow){if(c.alien)return drawAlien(c,t,moving);if(c.xeno)return drawXeno(c,t,moving);
- const sw=moving?Math.sin(t*8+c.ph)*3:0;
- if(!noShadow){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,0,7,3,0,0,7);ctx.fill()}
- if(!c.lady){ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-2,-8);ctx.lineTo(-2+sw,0);ctx.moveTo(2,-8);ctx.lineTo(2-sw,0);ctx.stroke()}
- ctx.fillStyle=c.coat;
- if(c.lady){ctx.beginPath();ctx.moveTo(-4,-18);ctx.lineTo(4,-18);ctx.lineTo(8,0);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();ctx.fillStyle=shade(c.coat,40);ctx.fillRect(-8,-2,16,2);ctx.fillRect(-4.5,-12,9,1.5);
-  if(c.acc==='pearls'){ctx.fillStyle='#fff';for(let k=-2;k<=2;k++){ctx.beginPath();ctx.arc(k*1.4,-17+Math.abs(k)*-.3,.9,0,7);ctx.fill()}}
-  if(c.acc==='fan'){ctx.fillStyle='#e05a6a';ctx.beginPath();ctx.moveTo(6,-12);ctx.arc(6,-12,6,-1.2+Math.sin(t*6)*.2,.3+Math.sin(t*6)*.2);ctx.fill()}}
- else{ctx.fillRect(-5,-19,10,12);ctx.beginPath();ctx.moveTo(-5,-8);ctx.lineTo(-7,-4);ctx.lineTo(7,-4);ctx.lineTo(5,-8);ctx.fill();ctx.fillStyle='#efe0bd';ctx.beginPath();ctx.moveTo(-2,-19);ctx.lineTo(2,-19);ctx.lineTo(0,-13);ctx.fill();ctx.fillStyle='#c99a3b';ctx.fillRect(2,-14,1.5,1.5);ctx.strokeStyle='#c99a3b';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(-3,-14);ctx.quadraticCurveTo(0,-11,3,-14);ctx.stroke()}
- ctx.fillStyle='rgba(0,0,0,.22)';if(c.lady){ctx.beginPath();ctx.moveTo(.5,-18);ctx.lineTo(4,-18);ctx.lineTo(8,0);ctx.lineTo(1.5,0);ctx.closePath();ctx.fill()}else ctx.fillRect(1.5,-19,3.5,12);
- ctx.fillStyle='rgba(255,225,180,.16)';if(c.lady){ctx.beginPath();ctx.moveTo(-4,-18);ctx.lineTo(-2.6,-18);ctx.lineTo(-5,0);ctx.lineTo(-8,0);ctx.closePath();ctx.fill()}else ctx.fillRect(-5,-19,1.6,12);
- head(c,0,-23,false,t)}
-function head(c,x,y,mouth,t){
- ctx.fillStyle='#f0c8a0';ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fill();ctx.fillStyle='rgba(150,70,40,.22)';ctx.beginPath();ctx.arc(x+1.4,y+.6,3.4,-.7,2.3);ctx.fill();ctx.fillStyle='rgba(230,110,110,.25)';ctx.beginPath();ctx.arc(x-2,y+1.5,1.1,0,7);ctx.fill();
- ctx.fillStyle=c.hair;ctx.beginPath();ctx.arc(x,y-1,4.6,Math.PI*.95,Math.PI*2.05);ctx.fill();
- if(mouth){ctx.fillStyle='#3a0a0a';ctx.beginPath();ctx.ellipse(x-1,y+2,1.8,2.2,0,0,7);ctx.fill()}
- const acc=[c.acc,c.acc2];
- if(acc.includes('chops')||acc.includes('beard')){ctx.fillStyle=c.hair;ctx.fillRect(x-5,y-1,2,5);ctx.fillRect(x+3,y-1,2,5);if(acc.includes('beard')){ctx.beginPath();ctx.moveTo(x-5,y+2);ctx.quadraticCurveTo(x,y+10,x+5,y+2);ctx.fill()}}
- if(acc.includes('goggles')){ctx.fillStyle='#c99a3b';ctx.beginPath();ctx.arc(x-1.8,y-1,2,0,7);ctx.arc(x+2.2,y-1,2,0,7);ctx.fill();ctx.fillStyle='#6fd0e0';ctx.beginPath();ctx.arc(x-1.8,y-1,1.1,0,7);ctx.arc(x+2.2,y-1,1.1,0,7);ctx.fill()}
- if(acc.includes('monocle')){ctx.strokeStyle='#e8c36a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+1.8,y-1,1.8,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x+3.4,y);ctx.quadraticCurveTo(x+5,y+5,x+3,y+8);ctx.stroke()}
- if(!c.lady&&(acc.includes('mustache')||acc.includes('chops')||acc.includes('pipe'))){ctx.strokeStyle=c.hair==='#e0e0e0'?'#ccc':'#3a2210';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y+1.5);ctx.quadraticCurveTo(x-3,y+4,x-4.5,y+1);ctx.moveTo(x,y+1.5);ctx.quadraticCurveTo(x+3,y+4,x+4.5,y+1);ctx.stroke()}
- if(acc.includes('pipe')){ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+1,y+3);ctx.lineTo(x+6,y+4);ctx.stroke();ctx.fillStyle='#5a3a1a';ctx.fillRect(x+5,y+1,2.5,3.5);if(Math.random()<.03)parts.push({x:0,y:0,vx:0,vy:0,l:0,c:'x',t:'f'})}
- if(acc.includes('opera')){ctx.fillStyle='#c99a3b';ctx.fillRect(x-3.5,y-2,3,2.5);ctx.fillRect(x+.5,y-2,3,2.5);ctx.strokeStyle='#c99a3b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+3,y);ctx.lineTo(x+7,y+4);ctx.stroke()}
- const hat=c.hat;
- if(c.lady){ctx.fillStyle=c.hair;ctx.beginPath();ctx.arc(x-4,y+1,2.5,0,7);ctx.fill();
-  if(hat==='feather'||hat==='mini'){ctx.fillStyle=shade(c.coat,-10);if(hat==='mini'){ctx.save();ctx.translate(x+1,y-5);ctx.rotate(.25);ctx.fillRect(-4,-1,8,1.6);ctx.fillRect(-2.5,-7,5,6);ctx.restore()}else{ctx.beginPath();ctx.ellipse(x,y-5,8,2.2,0,0,7);ctx.fill();ctx.fillRect(x-4,y-9,8,4)}
-   ctx.strokeStyle='#efe0bd';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-3,y-8);ctx.quadraticCurveTo(x-8,y-16+Math.sin(t*3)*1,x-11,y-12);ctx.stroke();ctx.fillStyle='#e05a6a';ctx.beginPath();ctx.arc(x+4,y-7,1.8,0,7);ctx.fill()}
-  else if(hat==='bonnet'){ctx.fillStyle='#efe0bd';ctx.beginPath();ctx.arc(x,y-1,6.5,Math.PI*.9,Math.PI*2.1);ctx.fill();ctx.strokeStyle='#e05a6a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-5,y+1);ctx.quadraticCurveTo(x,y+6,x+5,y+1);ctx.stroke()}
-  else{ctx.fillStyle='#d9b070';ctx.beginPath();ctx.ellipse(x,y-4.5,8,2,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-4.5,4,Math.PI,0);ctx.fill();for(const [dx,cc] of [[-3,'#e05a6a'],[0,'#f0e070'],[3,'#a070e0']]){ctx.fillStyle=cc;ctx.beginPath();ctx.arc(x+dx,y-7,1.6,0,7);ctx.fill()}}
-  if(acc.includes('veil')){ctx.fillStyle='#0005';ctx.fillRect(x-5,y-4,10,5)}
-  return}
- ctx.fillStyle='#151515';
- if(hat==='top'||hat==='topgoggle'){ctx.fillRect(x-6,y-5,12,2);ctx.fillRect(x-4,y-15,8,10);ctx.fillStyle='#7a2a2a';ctx.fillRect(x-4,y-7,8,1.6);
-  if(hat==='topgoggle'){ctx.fillStyle='#c99a3b';ctx.beginPath();ctx.arc(x-2,y-10,2.2,0,7);ctx.arc(x+2,y-10,2.2,0,7);ctx.fill();ctx.fillStyle='#6fd0e0';ctx.beginPath();ctx.arc(x-2,y-10,1.2,0,7);ctx.arc(x+2,y-10,1.2,0,7);ctx.fill()}}
- else if(hat==='bowler'){ctx.beginPath();ctx.ellipse(x,y-4,7,1.8,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-4,4.5,Math.PI,0);ctx.fill()}
- else if(hat==='fez'){ctx.fillStyle='#a01a1a';ctx.beginPath();ctx.moveTo(x-4,y-3);ctx.lineTo(x+4,y-3);ctx.lineTo(x+3,y-10);ctx.lineTo(x-3,y-10);ctx.fill();ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y-10);ctx.quadraticCurveTo(x+4,y-9,x+4+Math.sin(t*4),y-5);ctx.stroke()}
- else if(hat==='boater'){ctx.fillStyle='#e0c070';ctx.beginPath();ctx.ellipse(x,y-4,8,2,0,0,7);ctx.fill();ctx.fillRect(x-4.5,y-8,9,4);ctx.fillStyle='#2a3a7a';ctx.fillRect(x-4.5,y-6,9,1.5)}
- else{ctx.fillStyle='#7a6a4a';ctx.beginPath();ctx.ellipse(x,y-4.5,6,2,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-4.5,4.5,Math.PI,0);ctx.fill()}}
 
 
 
@@ -1340,7 +1232,6 @@ const JOBTYPES={
  bounty:{w:2,mk:(r)=>{const n=2+Math.floor(r/3);return{title:`Jelly bounty`,desc:`${pick(SENDERS)} offers a bounty: rout ${n} Aether Jellies. More will come.`,kills:n,time:300,rw:{wood:20+r*5,iron:8+r*2}}}},
  survey:{w:1,mk:(r)=>{const d=18+r*3;return{title:`Chart the void`,desc:`The Royal Society wants ${d} leagues of charts. A telescope aboard doubles the pay.`,dist:d,time:420,survey:1,rw:{plant:25+r*5,stone:20+r*4}}}},
 };
-function newOffer(){const bag=[];for(const k in JOBTYPES)for(let q=0;q<JOBTYPES[k].w;q++)bag.push(k);const type=pick(bag),r=S.jobs.rep;const o=Object.assign({id:Math.random().toString(36).slice(2,7),type,exp:S.t+240},JOBTYPES[type].mk(r));o.time=Math.round(o.time*(1+.2*tier('snail'))*(xenos.some(x=>!x.gone&&x.kind==='snail')?1.3:1));return o}
 const hasRadio=()=>countT('radio').length>0;
 const maxJobs=()=>1+(countT('radio').some(o=>o.lv>=3)?1:0)+(countT('radio').some(o=>o.lv>=5)?1:0);
 function jobProgress(j){if(j.kills)return Math.min(1,(S.stats.kills-j.k0)/j.kills);return Math.min(1,(S.dist-j.d0)/j.dist)}
@@ -1358,11 +1249,6 @@ function endJob(j,ok,why){S.jobs.active=S.jobs.active.filter(x=>x!==j);
   if(j._g&&j._g.length)say(j._g[0],pick(['Thank you ever so much!','Toodle-oo!','I shall write to The Times about you.']))}
  else{toast(`📻 Job failed: <b>${j.title}</b> — ${why}`);react('hurt');if(j.cargo&&why!=='the balloon popped')for(const r in j.cargo)S.res[r]+=Math.floor(j.cargo[r]/2)}
  save();render()}
-function updJobsRadio(dt){RADIO_FLASH=Math.max(0,RADIO_FLASH-dt);
- S.dist+=flow*dt*.1;
- if(hasRadio()){S.jobs.next-=dt*(1+.2*(sumLv('radio')-1));if(S.jobs.next<=0&&S.jobs.offers.length<3){S.jobs.offers.push(newOffer());S.jobs.next=60;toast('📻 <i>Bzzt-crackle…</i> A new message on the Wireless!');RADIO_FLASH=2}}
- S.jobs.offers=S.jobs.offers.filter(o=>o.exp>S.t);
- for(const j of [...S.jobs.active]){if(jobProgress(j)>=1)endJob(j,true);else if(S.t>j.dl)endJob(j,false,'ran out of time');else if(j.hp!=null&&j.hp<=0)endJob(j,false,'the balloon popped')}}
 let RADIO_FLASH=0;
 const escortJob=()=>S.jobs.active.find(j=>j.hp!=null);
 function drawBalloon(t){const j=escortJob();if(!j)return;const C=shipC(),a=t*.4;let x=C.x+W*.2+Math.sin(a)*14,y=C.y-150*Math.max(.8,Z)+Math.sin(a*1.7)*10;x=Math.max(40,Math.min(W-40,x));y=Math.max(200,Math.min(H-220,y));j._pos={x:x-C.x,y:y-C.y};
@@ -1581,18 +1467,10 @@ function drawJelly(f,x,y,r,t){const pu=Math.sin(t*3.2+f.ph),lat=!!f.latch,rx=r*(
  ctx.fillStyle='#000a';ctx.fillRect(x-r,y-ry-9,r*2,4);ctx.fillStyle='#e05a6a';ctx.fillRect(x-r,y-ry-9,r*2*Math.max(0,f.hp)/f.max,4);ctx.strokeStyle='#efe0bd66';ctx.lineWidth=.6;ctx.strokeRect(x-r,y-ry-9,r*2,4);
  if(lat){const h=S.hull[f.latch]==null?1:S.hull[f.latch];ctx.lineWidth=3;ctx.strokeStyle='#000a';ctx.beginPath();ctx.arc(x,y-ry-21,7,0,7);ctx.stroke();ctx.strokeStyle=h<.35?(Math.sin(t*14)>0?'#ff4030':'#ffd080'):'#e8c36a';ctx.beginPath();ctx.arc(x,y-ry-21,7,-Math.PI/2,-Math.PI/2+h*6.283);ctx.stroke();ctx.font='8px serif';ctx.textAlign='center';ctx.fillText('🪵',x,y-ry-18)}
  ctx.restore()}
-function killFoe(q,f,C){foes.splice(q,1);S.stats.kills++;snd('pop');react('kill');const r={wood:4+Math.floor(Math.random()*5),stone:3+Math.floor(Math.random()*4),plant:2};if(S.done.smelting)r.iron=2;if(f.big)for(const k in r)r[k]*=3;{const pm=(1+.4*tier('pirate'))*(RT.night?1.25:1);for(const k in r)r[k]=Math.round(r[k]*pm)}for(const k in r)S.res[k]+=r[k];
- toast((f.latch?'🎩 Jelly prised off the deck! ':'🎩 Jelly routed! ')+Object.keys(r).map(k=>ICON[k]+r[k]).join(' '));for(let k=0;k<26;k++)parts.push({x:C.x+f.x,y:C.y+f.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:40,c:k%2?'#c9a0ff':'#ffd0f0',t:'f'});parts.push({x:C.x+f.x,y:C.y+f.y,vx:0,vy:0,l:26,L:26,c:'ring',t:'p',r:4,vr:3,col:'220,160,255'});render()}
 function braceMul(i,j){let m=1;for(const k in S.tiles){const o=S.tiles[k];if(o.t!=='brace')continue;const [x,y]=keyXY(k);if(Math.abs(x-i)<=2&&Math.abs(y-j)<=2)m*=Math.pow(.7,o.lv)}return Math.max(.2,m)}
 function tryLatch(f){if(f.tb||S.t<120)return false;if(Math.random()>(f.big?1:Math.min(.8,.35+S.t/1500)))return false;
  const cells=[];for(let x=0;x<XN();x++)for(let y=S.cols[x][0];y<S.cols[x][1];y++){const k=x+','+y;if(!S.breach[k]&&!foes.some(o=>o.latch===k))cells.push(k)}
  if(!cells.length)return false;{const cr=cells.filter(k=>S.hull[k]<1);f.latch=pick(cr.length&&Math.random()<.65?cr:cells)}shake=6;snd('creak');toast('🪼 A jelly has LATCHED onto the deck! Drive it off before the planks give way!');react('hurt',1);return true}
-function updLatched(f,q,dt,C){const k=f.latch,[i,j]=keyXY(k);if(!has(i,j)||S.breach[k]){foes.splice(q,1);return}
- const p=P(i+.5,j+.5,10);f.x=p.x-C.x;f.y=p.y-C.y;f.hit=Math.max(0,f.hit-dt);
- if(f.hp<=0){killFoe(q,f,C);return}
- {const wb=xenos.find(x=>!x.gone&&x.kind==='blob');if(wb&&Math.random()<dt*.045){foes.splice(q,1);say(wb,pick(['Cousin, PLEASE. Not in front of the guests.','Mortimer! Off the planks. NOW.','Go home. Mother is worried sick.']));toast('🪼 Mr. Wobbleton talked his cousin off the deck. Awkward, but effective.');return}}
- const h=(S.hull[k]==null?1:S.hull[k])-dt*(f.big?.1:.065)*braceMul(i,j)*(1-.15*tier('jelly'))*(1-.1*cdn('planks'));S.hull[k]=h;if(Math.random()<dt*.6)snd('creak');
- if(h<=0){foes.splice(q,1);breach(k)}}
 
 /* ================= HULL BREACH ================= */
 const HOLD=['Hold fast!','I’ve got the rail!','Not today, void!','My grip is IRON!','Clutching the upholstery!','Never let go! NEVER!','*white knuckles*'];
@@ -1948,8 +1826,6 @@ function spawnWake(dt){if(LOWFX||flow<.25)return;if(Math.random()<dt*18*Math.min
 
 /* ================= PERFORMANCE ================= */
 let perfAcc=0,perfN=0,DC=null,DCkey='';
-function perfTick(ms){if(S.t<5||document.hidden||ms>250)return;perfAcc+=ms;perfN++;if(perfN<120)return;const avg=perfAcc/perfN;perfAcc=perfN=0;
- if(avg>24){if(DPR>1.01&&!window.__dprCap){window.__dprCap=1;resize()}else if(!LOWFX){LOWFX=true}}}
 function drawDeckCached(){const key=th+';'+pitch+';'+zoom+';'+W+';'+H+';'+DPR+';'+shapeKey()+';'+Object.keys(S.breach).join('|')+';'+LOWFX;
  if(key!==DCkey||!DC){DCkey=key;if(!DC)DC=document.createElement('canvas');const sh0=hover;hover=0;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let x=0;x<=XN();x++){const c=S.cols[Math.min(x,XN()-1)],c2=S.cols[Math.max(0,x-1)];for(const y of [Math.min(c[0],c2[0]),Math.max(c[1],c2[1])])for(const z of [0,-26]){const p=P(x,y,z);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}}hover=sh0;
   x0=Math.floor(Math.max(0,x0-24));y0=Math.floor(Math.max(-40,y0-24));x1=Math.ceil(Math.min(W,x1+24));y1=Math.ceil(Math.min(H+40,y1+24));DC._x=x0;DC._y=y0;DC._w=Math.max(1,x1-x0);DC._h=Math.max(1,y1-y0);
@@ -1972,13 +1848,6 @@ function drawDeckCached(){const key=th+';'+pitch+';'+zoom+';'+W+';'+H+';'+DPR+';
   finally{ctx=sc;hover=sh}}
  ctx.drawImage(DC,DC._x,DC._y+hover,DC._w,DC._h)}
 const BCACHE=new Map();if(document.fonts)document.fonts.ready.then(()=>BCACHE.clear());
-function bubble(x,y,text,col){const fs=Math.round(Math.max(10,Math.min(13,12*Z))),key=fs+'|'+text;ctx.font=`italic bold ${fs}px "IM Fell English",serif`;let m=BCACHE.get(key);
- if(!m){if(BCACHE.size>400)BCACHE.clear();const lines=wrapText(text,24);m={lines,w:Math.max(...lines.map(l=>ctx.measureText(l).width))+14,lh:fs+2};BCACHE.set(key,m)}
- const {lines,w,lh}=m,h=lines.length*lh+8;for(let g=0;g<6;g++){const hit=BUBS.find(r=>Math.abs(r.x-x)<(r.w+w)/2&&y-h<r.y&&y>r.y-r.h);if(!hit)break;y=hit.y-hit.h-4}BUBS.push({x,y,w,h});
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.roundRect(x-w/2+2,y-h+3,w,h,7);ctx.fill();
- const g=ctx.createLinearGradient(0,y-h,0,y);g.addColorStop(0,'#f8eed6');g.addColorStop(1,'#e2cd9f');ctx.fillStyle=g;ctx.strokeStyle='#6b4a14';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,7);ctx.fill();ctx.stroke();
- ctx.fillStyle='#e2cd9f';ctx.beginPath();ctx.moveTo(x-4,y-.5);ctx.lineTo(x,y+6);ctx.lineTo(x+4,y-.5);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x,y+6);ctx.lineTo(x+4,y);ctx.stroke();
- ctx.fillStyle=col||'#2b1a0e';ctx.textAlign='center';lines.forEach((l,k)=>ctx.fillText(l,x,y-h+4+lh*(k+.8)))}
 window.__dbg.board=k=>{S.t=Math.max(S.t,250);startBoarding();if(k&&BOARD)BOARD.k=k};window.__dbg.event=id=>{EV={id,t:0};toast(EVENTS[id].msg)};window.__dbg.end=id=>endVoyage(id);window.__dbg.LEG=LEG;
 
 /* ================= DOM HELPERS: patch only what changed ================= */
@@ -2125,7 +1994,6 @@ function doAct(a){const [c,v]=[a.split(':')[0],a.slice(a.indexOf(':')+1)];
  if(c==='recruit'){const k='crew',cc=eqCost(k);if(headcount()<berths()&&afford(cc)){pay(cc);S.eq[k]++;setTimeout(()=>react('greet'),800);const np=people[2+S.eq.crew];toast(`🎩 ${np?np.n:'A passenger'} joins the crew!${np?' '+bestAt(np):''}`);save();render()}return}
  if(c==='locate'){closePop();closeAll();clearModes();setMode();inspKey=v;renderInsp();return}
  if(c==='hail'){const p=byIdx(+v);if(p){say(p,pick(p.idle));S.stats.met++}closePop();closeAll();return}}
-function effText(k){const o=S.tiles[k];if(!o)return'';const B=BUILD[o.t];return({kettle:`Engine power ${(1+.4*(o.lv-1)).toFixed(1)}×`,bellows:`Production bonus +${(o.lv-1)*10}% while pumped`,horn:`${o.lv} damage per insult`,winch:`Reel speed & haul +${(o.lv-1)*30}%`,bakery:`Bakes ${(.45*o.lv).toFixed(2)} food/s from plant & wood`,condenser:`${(.3*o.lv).toFixed(2)} water/s with the engine running`,radio:`up to ${maxJobs()} jobs at once`,larder:`+${50*o.lv} supply storage`,brace:`Planks within 2 gnawed ${Math.round((1-Math.pow(.7,o.lv))*100)}% slower`,bench:`+1 construction slot`}[o.t])||(B.prod?`Output ×${(1+.5*(o.lv-1)).toFixed(1)}`:B.weapon?`${B.weapon+(B.wup||0)*(o.lv-1)} damage`:B.boost?`+${Math.round(B.boost*o.lv*100)}% production`:'')}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-pop]');if(c){openPop(c.dataset.pop);return}});
 $('popScrim').onclick=closePop;
 $('tabR').textContent='Workshop';$('tabR2').textContent='Crew';
@@ -2815,6 +2683,7 @@ addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')KE
 function tripBox(){return{x0:70,x1:W-70,y0:W<600?185:160,y1:H-250}}
 function spawnTrip(){const k=wpick(Object.keys(XC).map(k=>[k,XC[k].w*(k==='distress'&&S.t<150?0:1)])),T=XC[k],C=shipC(),h=Math.atan2(TR.y,TR.x),B=tripBox(),shipR=TW*Math.max(XN(),4)*.5+40;let best=null,bs=-1e9;
  for(let n=0;n<16;n++){const off=(Math.PI/3+Math.random()*Math.PI*.55)*(Math.random()<.5?-1:1),a=h+off,R=Math.max(W,H)*(.3+Math.random()*.25),px=Math.max(B.x0,Math.min(B.x1,C.x+Math.cos(a)*R)),py=Math.max(B.y0,Math.min(B.y1,C.y+Math.sin(a)*R)),d=Math.hypot(px-C.x,py-C.y),va=Math.abs(Math.atan2(Math.sin(Math.atan2(py-C.y,px-C.x)-h),Math.cos(Math.atan2(py-C.y,px-C.x)-h))),sc=Math.min(d,shipR+90)+(va>.8?60:0)+Math.random()*20;if(sc>bs){bs=sc;best={x:px,y:py}}}
+ if(!best||!Number.isFinite(best.x)||!Number.isFinite(best.y)){tripT=15;return}/* no good spot this time (odd screen size): try again shortly instead of crashing */
  const x=best.x,y=best.y;
  TRIP={k,name:pick(T.names),x,y,t:0,life:60,prog:0,dur:T.dur,lock:false,ph:Math.random()*6};snd('chime');
  if(!LEG.tipSteer){LEG.tipSteer=1;saveLeg();toast(`${T.i} <b>A light on the horizon!</b> Drag sideways (or ← →) to turn the carriage until her nose points at it, then hold her steady.`)}
