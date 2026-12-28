@@ -885,8 +885,10 @@ function drawGrappleRope(k,t){const G=GR[k];if(!G)return;const w=winchPos(k);
 /* ================= FOES & WEAPONS ================= */
 let foeT=35;const WCD={},HEXT={},HBELL={};
 function shipC(){return P(CX,CY,10)}
+/* Combat is measured from the ship's centre in ship units (pixels at zoom 1), so zoom is only a camera: multiply by zoom to draw, divide to go back. */
+const baseTW=()=>TW/zoom,toShip=(p,C)=>({x:(p.x-C.x)/zoom,y:(p.y-C.y)/zoom}),toScr=(o,C)=>({x:C.x+o.x*zoom,y:C.y+o.y*zoom});
 function spawnFoe(){const ej=escortJob();const big=S.t>300&&Math.random()<.35,pr=(Math.random()-.5)*H*.5,ad=W*.8,rk=Math.random(),kind=window.__fkind||(big?null:S.t>240&&rk<.17?'magpie':S.t>600&&rk<.3?'stiff':null),bg=big&&!kind;
- const hp=kind==='magpie'?2+Math.floor(S.t/500):kind==='stiff'?Math.round((3+Math.floor(S.t/200))*1.5):bg?8:3+Math.floor(S.t/200);const f={x:TR.x*ad-TR.y*pr,y:TR.y*ad+TR.x*pr,hp,max:hp,big:bg,kind,ph:Math.random()*6,hit:0,tb:kind!=='magpie'&&ej&&Math.random()<.6};foes.push(f);return f}
+ const hp=kind==='magpie'?2+Math.floor(S.t/500):kind==='stiff'?Math.round((3+Math.floor(S.t/200))*1.5):bg?8:3+Math.floor(S.t/200);const f={x:TR.x*ad-TR.y*pr,y:TR.y*ad+TR.x*pr,hp,max:hp,big:bg,kind,ph:Math.random()*6,hit:0,t0:S.t,tb:kind!=='magpie'&&ej&&Math.random()<.6};foes.push(f);return f}
 function foeTip(){for(const f of foes){if(f.kind==='magpie'&&!LEG.tipMag){LEG.tipMag=1;saveLeg();setTimeout(()=>toast('🐦 <b>Aether Magpie!</b> Fast and fragile. It grabs whatever’s shiny off the deck and makes a run for it. Tap it to mark it, then shoot it down on the way out to get everything back.'),1800)}
  if(f.kind==='stiff'&&!LEG.tipStiff){LEG.tipStiff=1;saveLeg();setTimeout(()=>toast('🎩 <b>Stiff-Upper Jelly!</b> Ordinary insults roll right off it. Crumpets, ballista bolts and mortar boulders hit it hard, and only a truly <i>devastating</i> insult gets through.'),1800)}}}
 /* ---------- new villains: the Aether Magpie (steals and flees) and the Stiff-Upper Jelly (shrugs off ordinary insults) ---------- */
@@ -895,7 +897,7 @@ function knockOff(f,txt){f.latch=null;const d=Math.hypot(f.x,f.y);const ux=d>1?f
 function lootStr(l){return l&&Object.keys(l).length?Object.keys(l).map(r=>ICON[r]+l[r]).join(' '):'nothing at all'}
 function updMagpie(f,q,dt){f.hit=Math.max(0,f.hit-dt);const sl=(f.slow>0?.45:1)*(f.pause>0?0:1);f.flap=(f.flap||0)+dt*(f.loot?15:11);
  if(!f.loot){const d=Math.hypot(f.x,f.y)||1,sp=44*dt*sl,wv=Math.sin(S.t*4+f.ph)*.7*sl;f.x+=-f.x/d*sp-f.y/d*wv;f.y+=-f.y/d*sp+f.x/d*wv;
-  if(d<TW*1.5){const pool=RES.filter(r=>S.res[r]>=3),r=pool.includes('iron')?'iron':pool.length?pick(pool):null;f.loot={};if(r){const n=Math.min(Math.floor(S.res[r]),Math.round(4+S.t/150));S.res[r]-=n;f.loot[r]=n}
+  if(d<baseTW()*1.5){const pool=RES.filter(r=>S.res[r]>=3),r=pool.includes('iron')?'iron':pool.length?pick(pool):null;f.loot={};if(r){const n=Math.min(Math.floor(S.res[r]),Math.round(4+S.t/150));S.res[r]-=n;f.loot[r]=n}
    f.vx=f.x/d;f.vy=f.y/d;shake=3;snd('clink');toast(r?`🐦 The magpie snatched ${lootStr(f.loot)}! Shoot it down before it gets away!`:'🐦 The magpie found nothing shiny and is leaving in a huff.');react('hurt',1);ft.push({x:f.x,y:f.y-26,s:'*SQUAWK!*',l:55})}}
  else{const sp=38*dt*sl;f.x+=f.vx*sp;f.y+=f.vy*sp+Math.sin(S.t*6+f.ph)*.3*sl;
   if(Math.hypot(f.x,f.y)>Math.hypot(W,H)*.62){foes.splice(q,1);if(f===MARK)MARK=null;if(Object.keys(f.loot).length){toast(`🐦 The magpie got away with ${lootStr(f.loot)}. Wretched bird.`);react('hurt',1)}}}}
@@ -1048,7 +1050,7 @@ function drawHorn(k,t,topOnly){const [i,j]=keyXY(k),hx=i+.5,hy=j+.5,ext=HEXT[k]|
   rod(hx,hy,24,hx,hy+.34,24,3,BRASS);sprite(hx,hy+.36,24,()=>{ctx.fillStyle='#e8c36a';ctx.beginPath();ctx.ellipse(0,0,3,4,0,0,7);ctx.fill();ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.ellipse(0,0,1.5,2.2,0,0,7);ctx.fill()});
   lvPips(i,j,lv)}
  if(roofOn&&!topOnly)return;
- const f=aimFoe(),C=shipC();let ang=-Math.PI/2+.9;if(f&&ext>.05)ang=Math.atan2(C.y+f.y-pt.y,C.x+f.x-pt.x);
+ const f=aimFoe(),C=shipC();let ang=-Math.PI/2+.9;if(f&&ext>.05)ang=Math.atan2(C.y+f.y*zoom-pt.y,C.x+f.x*zoom-pt.x);
  const a=-Math.PI/2*(1-ext)+ang*ext+(1-ext)*.9,sc=1+.15*(lv-1),L1=(18+ext*10)*Z*sc,R1=(4+ext*10)*Z*sc;
  ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(a);
  const g=ctx.createLinearGradient(0,-R1,0,R1);g.addColorStop(0,'#f6dc90');g.addColorStop(.5,BRASS);g.addColorStop(1,'#6b4a14');
@@ -1107,7 +1109,7 @@ const MODELS={
   cyl(i+.68,j+.5,26,46,.06,'#2a2a2a');cyl(i+.68,j+.5,46,48,.09,BRASS);
   sprite(i+.35,j+.5,30,()=>{ctx.fillStyle='#efe0bd';ctx.beginPath();ctx.arc(0,0,3.5,0,7);ctx.fill();ctx.strokeStyle='#8a1a1a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(enginePow>0?-1+Math.sin(t*4)*.2:2.4)*3,Math.sin(enginePow>0?-1:2.4)*3);ctx.stroke()})},
  ballista(i,j,t,o){box3(i+.15,j+.15,i+.85,j+.85,0,5,'#5a4a3a');cyl(i+.5,j+.5,5,9,.3,'#3a2a1a');
-  const f=aimFoe(),C=shipC(),p=P(i+.5,j+.5,16);const a=f?Math.atan2(C.y+f.y-p.y,C.x+f.x-p.x):Math.PI;
+  const f=aimFoe(),C=shipC(),p=P(i+.5,j+.5,16);const a=f?Math.atan2(C.y+f.y*zoom-p.y,C.x+f.x*zoom-p.x):Math.PI;
   sprite(i+.5,j+.5,9,()=>{ctx.fillStyle=WOOD;ctx.fillRect(-3,-8,6,8);ctx.translate(0,-9);ctx.rotate(a);ctx.strokeStyle='#5a3a1a';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(16,0);ctx.stroke();
    ctx.strokeStyle='#999';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(6,0,11,-1.3,1.3);ctx.stroke();ctx.strokeStyle='#d9c79a';ctx.lineWidth=.8;ctx.beginPath();const pull=1-Math.min(1,Math.max(0,(WCD[k_]||0)/2.5));ctx.moveTo(6+Math.cos(-1.3)*11,Math.sin(-1.3)*11);ctx.lineTo(-4+pull*6,0);ctx.lineTo(6+Math.cos(1.3)*11,Math.sin(1.3)*11);ctx.stroke()})},
  conserv(i,j,t,o){box3(i+.06,j+.06,i+.94,j+.94,0,6,'#7a3a2a');for(const f of [.25,.5,.75])fronds(i+f,j+.5+(f===.5?.15:-.1),6,.75+.08*o.lv,t+f*5);
@@ -1332,7 +1334,7 @@ function endJob(j,ok,why){S.jobs.active=S.jobs.active.filter(x=>x!==j);
  save();render()}
 let RADIO_FLASH=0;
 const escortJob=()=>S.jobs.active.find(j=>j.hp!=null);
-function drawBalloon(t){const j=escortJob();if(!j)return;const C=shipC(),a=t*.4;let x=C.x+W*.2+Math.sin(a)*14,y=C.y-150*Math.max(.8,Z)+Math.sin(a*1.7)*10;x=Math.max(40,Math.min(W-40,x));y=Math.max(200,Math.min(H-220,y));j._pos={x:x-C.x,y:y-C.y};
+function drawBalloon(t){const j=escortJob();if(!j)return;const C=shipC(),a=t*.4,bz=baseTW()/58,cy=H*.5-10*bz;j._pos={x:Math.max(40,Math.min(W-40,W*.7+Math.sin(a)*14))-W/2,y:Math.max(200,Math.min(H-220,cy-150*Math.max(.8,bz)+Math.sin(a*1.7)*10))-cy};const {x,y}=toScr(j._pos,C);
  ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.8,Z),Math.max(.8,Z));
  const cols=['#c0392b','#efe0bd'];for(let q=0;q<6;q++){ctx.fillStyle=cols[q%2];ctx.beginPath();ctx.moveTo(0,16);ctx.bezierCurveTo(-22+q*7.3,10,-22+q*7.3,-26,-11+q*3.7,-30);ctx.lineTo(-11+(q+1)*3.7,-30);ctx.bezierCurveTo(-22+(q+1)*7.3,-26,-22+(q+1)*7.3,10,0,16);ctx.fill()}
  ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1;for(const s of [-6,6]){ctx.beginPath();ctx.moveTo(s*1.4,10);ctx.lineTo(s*.6,24);ctx.stroke()}ctx.fillStyle='#8a5a2a';ctx.fillRect(-6,24,12,8);
@@ -2471,13 +2473,13 @@ function fireHorn(k,o,p,tgt,C){const st=hornStyle(p),lv=o.lv,pm=pracMul(p,'horn'
  let dmg=st.dmg*(1+.2*(lv-1))*pm*(colOn&&!isCol(p)?1.25:1);
  if(st.fx==='double'&&p.alien)dmg*=1+.5*hatSkill(p);
  if(st.fx==='cresc'){p.cr=p.crF===tgt?Math.min(4,(p.cr||0)+1):0;p.crF=tgt;dmg*=1+.35*p.cr}
- const n=st.fx==='double'?2:1;for(let i=0;i<n;i++){const ins=insultFor(p,o);if(tgt.kind==='magpie'&&Math.random()<.6)ins.s=pick(MAGINS[ins.t]);shots.push({x:HBELL[k].x-C.x+i*6,y:HBELL[k].y-C.y-i*6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110+i*14,fx:st.fx,cr:p.cr})}
+ const n=st.fx==='double'?2:1,b0=toShip(HBELL[k],C);for(let i=0;i<n;i++){const ins=insultFor(p,o);if(tgt.kind==='magpie'&&Math.random()<.6)ins.s=pick(MAGINS[ins.t]);shots.push({x:b0.x+i*6,y:b0.y-i*6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110+i*14,fx:st.fx,cr:p.cr})}
  snd('honk');addPrac(p,'horn',1);
  if(st.fx==='study'){const rq=S.q.find(q=>q.kind==='research');if(rq){rq.rem=Math.max(.1,rq.rem-3*pm);ft.push({x:HBELL[k].x,y:HBELL[k].y-12,s:'📜 −'+fd(3*pm)+'s study',l:45,abs:1})}}
  if(p.ci===8&&isHuman(p)&&Math.random()<.2){const c=pick(onboard().filter(q=>q!==p&&isHuman(q)));if(c)setTimeout(()=>say(c,pick(SCANDAL),1),900)}}
 function fireCannon(k,o,p,tgt,C){if(S.sup.food<1){if(S.t-crumpWarn>30){crumpWarn=S.t;toast('🥞 The Crumpet Cannon is out of crumpets! (1 🍞 food a shot.)')}WCD[k]=2;return}
  const m=opMul(k);WCD[k]=3.4/Math.max(.3,m)*(1-.05*(o.lv-1));S.sup.food-=1;const [i,j]=keyXY(k),pp=P(i+.5,j+.5,18);
- shots.push({x:pp.x-C.x,y:pp.y-C.y,f:tgt,dmg:2.5*(1+.2*(o.lv-1))*(colOn&&!isCol(p)?1.25:1),sp:240,fx:'crumpet',crumpet:1});
+ shots.push({...toShip(pp,C),f:tgt,dmg:2.5*(1+.2*(o.lv-1))*(colOn&&!isCol(p)?1.25:1),sp:240,fx:'crumpet',crumpet:1});
  snd('bang');addPrac(p,'cannon',1);CREC[k]=.25;for(let q=0;q<5;q++)parts.push({x:pp.x,y:pp.y,vx:(Math.random()-.5)*2,vy:-Math.random()*1.5,l:30,c:'smoke',t:'p',r:2})}
 function hurtFoe(f,dmg,txt){f.hp-=dmg;f.hit=.3;ft.push({x:f.x,y:f.y-18,s:txt,l:50})}
 function landShot(s){const f=s.f;let dmg=s.dmg*(1+.15*cdn('tongue'))*(f.hex>0?1.5:1),tag='';
@@ -2511,23 +2513,23 @@ function updFoes(dt){
   if(f.kind==='magpie'){updMagpie(f,q,dt);continue}
   const ej0=escortJob(),tx=f.tb&&ej0&&ej0._pos?ej0._pos.x:0,ty=f.tb&&ej0&&ej0._pos?ej0._pos.y:0,d=Math.hypot(f.x-tx,f.y-ty)||1,sp=(f.big?11:16)*dt*(f.slow>0?.4:1)*(f.pause>0?0:1);f.x-=(f.x-tx)/d*sp;f.y-=(f.y-ty)/d*sp+(f.pause>0?0:Math.sin(S.t*2+f.ph)*.2);f.hit=Math.max(0,f.hit-dt);
   const ej=escortJob();if(ej&&ej._pos&&Math.hypot(f.x-ej._pos.x,f.y-ej._pos.y)<30){foes.splice(q,1);ej.hp--;shake=4;toast(`🎈 A jelly bumped the balloon! ${ej.hp} hit${ej.hp===1?'':'s'} left`);continue}
-  if(d<TW*1.4){if(tryLatch(f))continue;foes.splice(q,1);const lost=Math.min(S.res.plant,f.big?15:5);S.res.plant-=lost;shake=10;react('hurt');toast(`🪼 The jelly nibbled our ferns! −${Math.floor(lost)}🌿`);continue}}
+  if(d<baseTW()*1.4){if(tryLatch(f))continue;foes.splice(q,1);const lost=Math.min(S.res.plant,f.big?15:5);S.res.plant-=lost;shake=10;react('hurt');toast(`🪼 The jelly nibbled our ferns! −${Math.floor(lost)}🌿`);continue}}
  const tgt=aimFoe(),near=nearestFoe();alarm=!!(near&&Math.hypot(near.x,near.y)<W*.85);
  if(alarm&&!LEG.tipMark&&S.t>60){LEG.tipMark=1;saveLeg();setTimeout(()=>toast('🖋️ <b>Tip:</b> tap a jelly to <b>mark</b> it. Every gun aims there, and Mrs. Peacock-Wren makes it personal.'),1500)}
  for(const k in S.tiles){const o=S.tiles[k],B=BUILD[o.t];WCD[k]=Math.max(0,(WCD[k]||0)-dt);
   if(o.t==='horn'){HEXT[k]=(HEXT[k]||0)+((alarm&&OPS[k]?1:0)-(HEXT[k]||0))*Math.min(1,dt*3);const p=OPS[k];if(p)p.shout=Math.max(0,(p.shout||0)-dt);
    if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k])fireHorn(k,o,p,hornStyle(p).fx==='scold'?(foes.find(f=>f.latch)||tgt):tgt,C)}
   else if(o.t==='cannon'){if(alarm&&tgt&&manned(k)&&WCD[k]<=0)fireCannon(k,o,OPS[k],tgt,C)}
-  else if(B.weapon&&tgt&&WCD[k]<=0&&Math.hypot(tgt.x,tgt.y)<W*.95){WCD[k]=B.rate;const [i,j]=keyXY(k),p=P(i+.5,j+.5,20);shots.push({x:p.x-C.x,y:p.y-C.y,f:tgt,dmg:(B.weapon+(B.wup||0)*(o.lv-1))*(colOn?1.25:1),sp:o.t==='mortar'?200:330,big:o.t==='mortar'})}}
+  else if(B.weapon&&tgt&&WCD[k]<=0&&Math.hypot(tgt.x,tgt.y)<W*.95){WCD[k]=B.rate;const [i,j]=keyXY(k),p=P(i+.5,j+.5,20);shots.push({...toShip(p,C),f:tgt,dmg:(B.weapon+(B.wup||0)*(o.lv-1))*(colOn?1.25:1),sp:o.t==='mortar'?200:330,big:o.t==='mortar'})}}
  for(let q=shots.length-1;q>=0;q--){const s=shots[q];if(foes.indexOf(s.f)<0){shots.splice(q,1);continue}const dx=s.f.x-s.x,dy=s.f.y-s.y,d=Math.hypot(dx,dy),sp=s.sp*dt;
   if(d<sp+8){shots.splice(q,1);landShot(s);continue}
   s.x+=dx/d*sp;s.y+=dy/d*sp;s.a=Math.atan2(dy,dx)}}
 function killFoe(q,f,C){foes.splice(q,1);if(f===MARK)MARK=null;S.stats.kills++;snd('pop');if(!f.polite)react('kill');
  const r={wood:4+Math.floor(Math.random()*5),stone:3+Math.floor(Math.random()*4),plant:2};if(S.done.smelting)r.iron=2;if(f.big)for(const k in r)r[k]*=3;if(f.kind==='stiff')for(const k in r)r[k]*=2;if(f.kind==='magpie')for(const k in r)r[k]=Math.ceil(r[k]/2);{const pm=(1+.4*tier('pirate'))*(RT.night?1.25:1)*(f.polite?.5:1);for(const k in r)r[k]=Math.max(1,Math.round(r[k]*pm))}const back=f.loot&&Object.keys(f.loot).length;if(back)for(const k in f.loot)r[k]=(r[k]||0)+f.loot[k];for(const k in r)S.res[k]+=r[k];
  if(f.polite){const rv=onboard().find(p=>p.ci===4&&isHuman(p));if(rv)setTimeout(()=>say(rv,pick(['Oh! It worked! Sorry. It WORKED!','Thank you ever so much for leaving!','What a reasonable jelly. Very understanding.']),2),400)}
- toast((f.kind==='magpie'?(back?'🐦 Magpie downed! It dropped everything it stole. ':'🐦 Magpie downed! '):f.kind==='stiff'?'🎩 The Stiff-Upper Jelly finally lost its composure! ':f.polite?'🙏 The jelly apologised, and left. ':f.latch?'🎩 Jelly prised off the deck! ':'🎩 Jelly routed! ')+Object.keys(r).map(k=>ICON[k]+r[k]).join(' '));for(let k=0;k<26;k++)parts.push({x:C.x+f.x,y:C.y+f.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:40,c:f.kind==='magpie'?(k%2?'#f4f2ee':'#3a6ad0'):f.kind==='stiff'?(k%2?'#a8b8d0':'#e8eef6'):f.polite?'#fff6e0':k%2?'#c9a0ff':'#ffd0f0',t:'f'});parts.push({x:C.x+f.x,y:C.y+f.y,vx:0,vy:0,l:26,L:26,c:'ring',t:'p',r:4,vr:3,col:'220,160,255'});render()}
+ toast((f.kind==='magpie'?(back?'🐦 Magpie downed! It dropped everything it stole. ':'🐦 Magpie downed! '):f.kind==='stiff'?'🎩 The Stiff-Upper Jelly finally lost its composure! ':f.polite?'🙏 The jelly apologised, and left. ':f.latch?'🎩 Jelly prised off the deck! ':'🎩 Jelly routed! ')+Object.keys(r).map(k=>ICON[k]+r[k]).join(' '));const kp=toScr(f,C);for(let k=0;k<26;k++)parts.push({x:kp.x,y:kp.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:40,c:f.kind==='magpie'?(k%2?'#f4f2ee':'#3a6ad0'):f.kind==='stiff'?(k%2?'#a8b8d0':'#e8eef6'):f.polite?'#fff6e0':k%2?'#c9a0ff':'#ffd0f0',t:'f'});parts.push({x:kp.x,y:kp.y,vx:0,vy:0,l:26,L:26,c:'ring',t:'p',r:4,vr:3,col:'220,160,255'});render()}
 function updLatched(f,q,dt,C){const k=f.latch,[i,j]=keyXY(k);if(!has(i,j)||S.breach[k]){foes.splice(q,1);return}
- const p=P(i+.5,j+.5,10);f.x=p.x-C.x;f.y=p.y-C.y;f.hit=Math.max(0,f.hit-dt);
+ const p=P(i+.5,j+.5,10);Object.assign(f,toShip(p,C));f.hit=Math.max(0,f.hit-dt);
  if(f.hp<=0){killFoe(q,f,C);return}
  {const wb=xenos.find(x=>!x.gone&&x.kind==='blob');if(wb&&Math.random()<dt*.045){foes.splice(q,1);say(wb,pick(['Cousin, PLEASE. Not in front of the guests.','Mortimer! Off the planks. NOW.','Go home. Mother is worried sick.']));toast('🪼 Mr. Wobbleton talked his cousin off the deck. Awkward, but effective.');return}}
  const h=(S.hull[k]==null?1:S.hull[k])-dt*(f.big?.1:.065)*braceMul(i,j)*(1-.15*tier('jelly'))*(1-.1*cdn('planks'))*(f.slow>0?.5:1)*(f.pause>0?0:1);S.hull[k]=h;if(Math.random()<dt*.6)snd('creak');
@@ -2537,20 +2539,20 @@ function drawMark(x,y,r,t){ctx.save();ctx.strokeStyle='rgba(255,100,80,.95)';ctx
  ctx.font="bold 11px 'IM Fell English SC',serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';const ty=y-r*2.1-4;ctx.strokeText('🖋️ marked',x,ty);ctx.fillStyle='#ffc0b0';ctx.fillText('🖋️ marked',x,ty);ctx.restore()}
 function drawCrumpet(x,y,t){ctx.save();ctx.translate(x,y);ctx.rotate(t*9);ctx.scale(1,.72);ctx.fillStyle='#d9a050';ctx.beginPath();ctx.arc(0,0,5.5,0,7);ctx.fill();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#7a4a1a';for(const [a,b] of [[-2,-1],[1.5,-2],[0,1.5],[2.5,1],[-2.5,2]]){ctx.beginPath();ctx.arc(a,b,.8,0,7);ctx.fill()}ctx.restore()}
 function drawFoes(t){const C=shipC();
- for(const f of foes){let x=C.x+f.x,y=C.y+f.y;const r=f.big?22:f.kind==='magpie'?15:14;if(f.latch){const [i,j]=keyXY(f.latch),p=P(i+.5,j+.5,10);x=p.x;y=p.y}if(f.kind==='magpie')drawMagpie(f,x,y,r,t);else drawJelly(f,x,y,r,t);f._sx=x;f._sy=y;
+ for(const f of foes){let {x,y}=toScr(f,C);let r=f.big?22:f.kind==='magpie'?15:14;/* zoomed out, the spawn ring and the magpie's exit are on screen: swell in and dwindle out rather than pop */if(!f.latch)r*=Math.max(.15,Math.min(1,.15+(S.t-f.t0)*1.2,f.loot?(Math.hypot(W,H)*.62-Math.hypot(f.x,f.y))/50:1));if(f.latch){const [i,j]=keyXY(f.latch),p=P(i+.5,j+.5,10);x=p.x;y=p.y}if(f.kind==='magpie')drawMagpie(f,x,y,r,t);else drawJelly(f,x,y,r,t);f._sx=x;f._sy=y;
   if(f===MARK)drawMark(x,y,r,t);
   const ic=(f.hex>0?'🧿':'')+(f.slow>0?'🐌':'')+(f.bleed>0?'🪱':'')+(f.pause>0?'🥞':'');if(ic){ctx.font='11px serif';ctx.textAlign='center';ctx.fillText(ic,x,y+r+16)}}
  const showW=new Set();for(let q=shots.length-1,n=0;q>=0&&n<2;q--)if(shots[q].w){showW.add(shots[q]);n++}
  if(ft.length>14)ft.splice(0,ft.length-14);
- for(const s of shots){const x=C.x+s.x,y=C.y+s.y;
+ for(const s of shots){const {x,y}=toScr(s,C);
   if(s.w){if(showW.has(s))bubble(x,y,s.w,['#6a5038','#8a1a1a','#5a1a8a'][s.wt||0]);else{ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('💬',x,y)}}
   else if(s.crumpet)drawCrumpet(x,y,t);
   else if(s.big){ctx.fillStyle='#777';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}
   else{ctx.save();ctx.translate(x,y);ctx.rotate(s.a||0);ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(4,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(2,-3);ctx.lineTo(2,3);ctx.fill();ctx.restore()}}
- for(let q=ft.length-1;q>=0;q--){const f=ft[q];f.l--;f.y-=.5;if(f.l<=0){ft.splice(q,1);continue}const x=f.abs?f.x:C.x+f.x,y=f.abs?f.y:C.y+f.y;
+ for(let q=ft.length-1;q>=0;q--){const f=ft[q];f.l--;f.y-=.5;if(f.l<=0){ft.splice(q,1);continue}const {x,y}=f.abs?f:toScr(f,C);
   ctx.globalAlpha=Math.min(1,f.l/20);ctx.font='bold 13px "IM Fell English",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.strokeText(f.s,x,y);ctx.fillStyle='#ffd9e0';ctx.fillText(f.s,x,y);ctx.globalAlpha=1}}
 MODELS.cannon=function(i,j,t,o){const k=k_;box3(i+.14,j+.18,i+.86,j+.82,0,6,'#5a3a1e');for(const y of [j+.2,j+.8])sprite(i+.5,y,5,()=>{ctx.strokeStyle='#2a1a10';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.stroke();ctx.fillStyle=BRASS;ctx.beginPath();ctx.arc(0,0,1.5,0,7);ctx.fill()});
- const f=aimFoe(),C=shipC(),p=P(i+.5,j+.5,14),a=f?Math.atan2(C.y+f.y-p.y,C.x+f.x-p.x):-.6,rec=(CREC[k]||0)*16;
+ const f=aimFoe(),C=shipC(),p=P(i+.5,j+.5,14),a=f?Math.atan2(C.y+f.y*zoom-p.y,C.x+f.x*zoom-p.x):-.6,rec=(CREC[k]||0)*16;
  sprite(i+.45,j+.5,10,()=>{ctx.rotate(a);ctx.translate(-rec,0);const g=ctx.createLinearGradient(0,-5,0,5);g.addColorStop(0,'#f6dc90');g.addColorStop(.5,BRASS);g.addColorStop(1,'#6b4a14');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-8,-5.5);ctx.lineTo(16,-4);ctx.lineTo(16,4);ctx.lineTo(-8,5.5);ctx.closePath();ctx.fill();ctx.fillStyle='#2a1808';ctx.beginPath();ctx.ellipse(16,0,2,4,0,0,7);ctx.fill();ctx.strokeStyle='#6b4a14';ctx.lineWidth=1;for(const x of [-2,6,12]){ctx.beginPath();ctx.moveTo(x,-4.8);ctx.lineTo(x,4.8);ctx.stroke()}ctx.fillStyle='#6b4a14';ctx.beginPath();ctx.arc(-9,0,2.5,0,7);ctx.fill()});
  if((CREC[k]||0)>0&&!LOWFX){const b=P(i+.45,j+.5,10);glow(b.x+Math.cos(a)*16*Z,b.y+Math.sin(a)*16*Z,28*Z,'255,190,110',CREC[k]*3.6,1,true)}
  box3(i+.6,j+.62,i+.84,j+.82,6,10,'#7a4a24');for(let q=0;q<3;q++)sprite(i+.65+q*.07,j+.72,10.5,()=>{ctx.fillStyle='#d9a050';ctx.beginPath();ctx.ellipse(0,-q*1.2,3.2,1.8,0,0,7);ctx.fill();ctx.fillStyle='#8a5a2a';ctx.fillRect(-1,-.5-q*1.2,.8,.8);ctx.fillRect(1,.2-q*1.2,.8,.8)})};
