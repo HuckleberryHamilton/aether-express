@@ -1050,8 +1050,8 @@ function drawHorn(k,t,topOnly){const [i,j]=keyXY(k),hx=i+.5,hy=j+.5,ext=HEXT[k]|
   rod(hx,hy,24,hx,hy+.34,24,3,BRASS);sprite(hx,hy+.36,24,()=>{ctx.fillStyle='#e8c36a';ctx.beginPath();ctx.ellipse(0,0,3,4,0,0,7);ctx.fill();ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.ellipse(0,0,1.5,2.2,0,0,7);ctx.fill()});
   lvPips(i,j,lv)}
  if(roofOn&&!topOnly)return;
- const f=aimFoe(),C=shipC();let ang=-Math.PI/2+.9;if(f&&ext>.05)ang=Math.atan2(C.y+f.y*zoom-pt.y,C.x+f.x*zoom-pt.x);
- const a=-Math.PI/2*(1-ext)+ang*ext+(1-ext)*.9,sc=1+.15*(lv-1),L1=(18+ext*10)*Z*sc,R1=(4+ext*10)*Z*sc;
+ const f=hornAim(op),C=shipC(),ae=Math.min(1,ext/.85);let ang=-Math.PI/2+.9;if(f&&ext>.05)ang=Math.atan2(C.y+f.y*zoom-pt.y,C.x+f.x*zoom-pt.x);
+ const a=-Math.PI/2*(1-ae)+ang*ae+(1-ae)*.9,sc=1+.15*(lv-1),L1=(18+ext*10)*Z*sc,R1=(4+ext*10)*Z*sc;
  ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(a);
  const g=ctx.createLinearGradient(0,-R1,0,R1);g.addColorStop(0,'#f6dc90');g.addColorStop(.5,BRASS);g.addColorStop(1,'#6b4a14');
  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-2*Z);ctx.quadraticCurveTo(L1*.7,-3*Z,L1,-R1);
@@ -1412,7 +1412,7 @@ const GOALS=[
  {d:'Tap the Kettle Engine and upgrade it',c:()=>countT('kettle').some(o=>o.lv>=2),rw:{wood:15}},
  {d:'Travel 25 leagues',c:()=>S.dist>=25,rw:{stone:15}},
  {d:'Build a Pullman Bunk',c:()=>countT('bunk').length>0,rw:{plant:20}},
- {d:'Recruit a passenger (Upgrade tab)',c:()=>S.eq.crew>=1,rw:{plant:15}},
+ {d:'Recruit a passenger (Crew)',c:()=>S.eq.crew>=1,rw:{plant:15}},
  {d:'Survey & expand the carriage',c:()=>S.stats.expands>=1,rw:{wood:20,stone:10}},
  {d:'Study Elementary Metallurgy',c:()=>S.done.smelting,rw:{stone:20}},
  {d:'Build a Bloomery Furnace',c:()=>countT('bloomery').length>0,rw:{wood:20}},
@@ -1450,10 +1450,19 @@ const GOALS=[
 ];
 S.gdone=S.gdone||{};if(S.goal){for(let q=0;q<S.goal&&q<2;q++)S.gdone[q]=1;S.goal=0}
 let goalOpen=false;
-{const g=document.createElement('div');g.id='goal';g.className='goalbox';g.onclick=()=>{goalOpen=!goalOpen;renderGoals()};document.body.appendChild(g)}
+{const g=document.createElement('div');g.id='goal';g.className='goalbox';g.onclick=()=>{goalOpen=!goalOpen;renderGoals()};document.body.appendChild(g);
+ addEventListener('pointerdown',e=>{if(goalOpen&&!g.contains(e.target)){goalOpen=false;renderGoals()}},true);
+ /* folded, it is a slim strip that taps pass straight through; only the counter button catches them */
+ const st=document.createElement('style');st.textContent=`.goalbox.fold{pointer-events:none;padding:0;background:none;border:none;box-shadow:none;max-width:min(52vw,300px);color:var(--paper);text-shadow:0 1px 2px #000,0 0 4px #000}.goalbox.fold .gl{display:flex;align-items:center;gap:6px}.goalbox.fold .gb{pointer-events:auto;cursor:pointer;flex:none;padding:5px 9px;font-size:12px}.goalbox.fold .gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goalbox.fold .gs{margin:3px 0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goalbox:not(.fold){max-width:min(66vw,320px);max-height:50vh;overflow-y:auto;z-index:9}`;document.head.appendChild(st)}
 function checkGoal(){for(let q=0;q<GOALS.length;q++){if(S.gdone[q])continue;const G_=GOALS[q];let ok=false;try{ok=G_.c()}catch(e){}
   if(ok){S.gdone[q]=1;for(const r in G_.rw)S.res[r]+=G_.rw[r];if(Object.keys(S.gdone).length%3===0)setTimeout(()=>grantDraw('Objectives'),900);toast(`✅ ${G_.d} ${Object.keys(G_.rw).map(r=>ICON[r]+G_.rw[r]).join(' ')}`);snd('chime');save();renderGoals();return}}}
 function renderGoals(){const el=$('goal'),open=GOALS.map((g,q)=>[g,q]).filter(([g,q])=>!S.gdone[q]),n=Object.keys(S.gdone).length;
+ el.classList.toggle('fold',!goalOpen);
+ if(!goalOpen){const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),bits=[...S.jobs.active.map(j=>`📻 ${Math.round(jobProgress(j)*100)}%${j.hp!=null?' '+'❤️'.repeat(Math.max(0,j.hp)):''} ${mm(Math.max(0,Math.ceil((j.dl-S.t)/GS)))}`),...(S.q.length?[`🔨 ${S.q.length>1?S.q.length+' · ':''}${fmtT(Math.min(...S.q.map(q=>q.rem/Math.max(.01,taskRate(q)))))}`]:[])];
+  if(!open.length&&!bits.length){el.style.display='none';return}
+  const f=`<div class="gl"><span class="gb plaque sc">🎯 ${n}/${GOALS.length} ▾</span>${open.length?`<span class="gn">${open[0][0].d}</span>`:''}</div>${bits.length?`<div class="gs">${bits.join(' &nbsp; ')}</div>`:''}`;
+  el.style.display='block';if(el._f!==f){el._f=f;el.innerHTML=f}return}
+ el._f=null;
  const show=open.slice(0,goalOpen?6:2);let h=`<b class="sc" style="font-size:11px;color:#6b4a14">Objectives ${n}/${GOALS.length} ${goalOpen?'▴':'▾'}</b>`;
  h+=show.map(([g])=>`<div style="margin-top:2px">▸ ${g.d}</div>`).join('');
  for(const q of S.q.slice(0,goalOpen?5:2)){h+=`<div style="margin-top:3px">${{build:'🏗️',upgrade:'🔧',refit:'⚙️',research:'📜',patch:'🕳️',shore:'🔨',expand:'📐'}[q.kind]} ${q.label} <small>${fmtT(q.rem/Math.max(.01,taskRate(q)))}</small><div style="height:4px;background:#0002;border-radius:3px;margin-top:1px"><div style="height:100%;width:${Math.round((1-q.rem/q.tot)*100)}%;background:#c99a3b;border-radius:3px"></div></div></div>`}
@@ -2081,8 +2090,11 @@ function doAct(a){const [c,v]=[a.split(':')[0],a.slice(a.indexOf(':')+1)];
  if(c==='hail'){const p=byIdx(+v);if(p){say(p,pick(p.idle));S.stats.met++}closePop();closeAll();return}}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-pop]');if(c){openPop(c.dataset.pop);return}});
 $('popScrim').onclick=closePop;
-$('tabR').textContent='Workshop';$('tabR2').textContent='Crew';
-$('tabR').onclick=()=>openShop();$('tabR2').onclick=()=>openShop('crew');$('bResearch').onclick=()=>openShop('study');$('bBuild').onclick=()=>openShop('build');$('tabL').onclick=()=>openShop('study');
+/* the side tabs covered both edges of the ship on a phone: Study and Build already open the Workshop, and the rest live in a small dock opposite the zoom buttons */
+{const d=document.createElement('div');d.id='dock';document.body.appendChild(d);$('tabR').remove();
+ for(const [id,ic,n] of [['tabL2','📻','Wireless'],['tabL3','⚖️','Fates'],['tabR2','🎩','Crew']]){const e=$(id);e.className='bb dockb';e.title=n;e.setAttribute('role','button');e.innerHTML=`<i>${ic}</i>${n}`;d.appendChild(e)}
+ const st=document.createElement('style');st.textContent=`#dock{position:fixed;left:5px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:7;display:flex;flex-direction:column;gap:5px}#dock .dockb{position:relative!important;top:auto!important;left:auto;right:auto;width:44px;min-width:0;height:42px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;line-height:1;color:var(--brass2);border:1.5px solid var(--brass);border-radius:11px;cursor:pointer}#dock .dockb i{font-style:normal;font-size:18px;line-height:1}#dock .dockb.ping::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff7a50;box-shadow:0 0 10px #ff7a50;animation:pulse 1.1s infinite}#drawBtn{left:5px;bottom:calc(env(safe-area-inset-bottom) + 280px)}`;document.head.appendChild(st)}
+$('tabR2').onclick=()=>openShop('crew');$('bResearch').onclick=()=>openShop('study');$('bBuild').onclick=()=>openShop('build');$('tabL').onclick=()=>openShop('study');
 MODELS.bench=function(i,j,t,o){box3(i+.12,j+.3,i+.88,j+.7,10,14,'#8a5a2e');for(const [x,y] of [[i+.16,j+.34],[i+.8,j+.34],[i+.16,j+.62],[i+.8,j+.62]])box3(x,y,x+.05,y+.05,0,10,'#5a3418');box3(i+.2,j+.38,i+.48,j+.62,14,16,'#c89060');
  box3(i+.62,j+.4,i+.72,j+.6,14,20,'#5a5a62');sprite(i+.6,j+.5,22,()=>{ctx.fillStyle='#c0c4cc';ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(6,-2);ctx.lineTo(6,2);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4020';ctx.fillRect(6,-2.5,4,5)});
  rod(i+.2,j+.15,0,i+.2,j+.15,30,2,'#5a3418');rod(i+.8,j+.15,0,i+.8,j+.15,30,2,'#5a3418');rod(i+.2,j+.15,28,i+.8,j+.15,28,1.6,'#5a3418');for(let q=0;q<3;q++)sprite(i+.32+q*.18,j+.15,22,()=>{ctx.fillStyle='#b8bcc4';ctx.fillRect(-1,-4,2,8);ctx.fillStyle='#6a4020';ctx.fillRect(-1.5,-7,3,3)})};
@@ -2466,6 +2478,7 @@ let MARK=null,colOn=false,colWas=false,crumpWarn=-99;const CREC={};
 const fd=n=>n>=10?Math.round(n):Math.round(n*10)/10;
 const isCol=p=>p&&p.ci===0&&isHuman(p);
 function aimFoe(){return MARK&&foes.includes(MARK)?MARK:nearestFoe()}
+function hornAim(p){return(p&&hornStyle(p).fx==='scold'&&foes.find(f=>f.latch))||aimFoe()}
 function tapFoe(x,y){for(const f of foes){if(f._sx==null)continue;const r=(f.big?22:14)*1.7;if(Math.hypot(f._sx-x,f._sy-y)<r){
  if(MARK===f){MARK=null;toast('🖋️ Mark withdrawn.');return true}
  MARK=f;S.stats.marked=1;snd('pop');const pw=onboard().find(p=>p.ci===3&&isHuman(p));if(pw)say(pw,pick(MARKL),3);else toast('🖋️ Jelly marked. Every gun aims there now.');return true}}return false}
@@ -2473,7 +2486,7 @@ function fireHorn(k,o,p,tgt,C){const st=hornStyle(p),lv=o.lv,pm=pracMul(p,'horn'
  let dmg=st.dmg*(1+.2*(lv-1))*pm*(colOn&&!isCol(p)?1.25:1);
  if(st.fx==='double'&&p.alien)dmg*=1+.5*hatSkill(p);
  if(st.fx==='cresc'){p.cr=p.crF===tgt?Math.min(4,(p.cr||0)+1):0;p.crF=tgt;dmg*=1+.35*p.cr}
- const n=st.fx==='double'?2:1,b0=toShip(HBELL[k],C);for(let i=0;i<n;i++){const ins=insultFor(p,o);if(tgt.kind==='magpie'&&Math.random()<.6)ins.s=pick(MAGINS[ins.t]);shots.push({x:b0.x+i*6,y:b0.y-i*6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110+i*14,fx:st.fx,cr:p.cr})}
+ const n=st.fx==='double'?2:1,b0=toShip(HBELL[k],C);for(let i=0;i<n;i++){const ins=insultFor(p,o);if(tgt.kind==='magpie'&&Math.random()<.6)ins.s=pick(MAGINS[ins.t]);shots.push({...b0,x0:b0.x,y0:b0.y,hold:i*.6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110,fx:st.fx,cr:p.cr})}
  snd('honk');addPrac(p,'horn',1);
  if(st.fx==='study'){const rq=S.q.find(q=>q.kind==='research');if(rq){rq.rem=Math.max(.1,rq.rem-3*pm);ft.push({x:HBELL[k].x,y:HBELL[k].y-12,s:'📜 −'+fd(3*pm)+'s study',l:45,abs:1})}}
  if(p.ci===8&&isHuman(p)&&Math.random()<.2){const c=pick(onboard().filter(q=>q!==p&&isHuman(q)));if(c)setTimeout(()=>say(c,pick(SCANDAL),1),900)}}
@@ -2518,10 +2531,10 @@ function updFoes(dt){
  if(alarm&&!LEG.tipMark&&S.t>60){LEG.tipMark=1;saveLeg();setTimeout(()=>toast('🖋️ <b>Tip:</b> tap a jelly to <b>mark</b> it. Every gun aims there, and Mrs. Peacock-Wren makes it personal.'),1500)}
  for(const k in S.tiles){const o=S.tiles[k],B=BUILD[o.t];WCD[k]=Math.max(0,(WCD[k]||0)-dt);
   if(o.t==='horn'){HEXT[k]=(HEXT[k]||0)+((alarm&&OPS[k]?1:0)-(HEXT[k]||0))*Math.min(1,dt*3);const p=OPS[k];if(p)p.shout=Math.max(0,(p.shout||0)-dt);
-   if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k])fireHorn(k,o,p,hornStyle(p).fx==='scold'?(foes.find(f=>f.latch)||tgt):tgt,C)}
+   if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k])fireHorn(k,o,p,hornAim(p),C)}
   else if(o.t==='cannon'){if(alarm&&tgt&&manned(k)&&WCD[k]<=0)fireCannon(k,o,OPS[k],tgt,C)}
   else if(B.weapon&&tgt&&WCD[k]<=0&&Math.hypot(tgt.x,tgt.y)<W*.95){WCD[k]=B.rate;const [i,j]=keyXY(k),p=P(i+.5,j+.5,20);shots.push({...toShip(p,C),f:tgt,dmg:(B.weapon+(B.wup||0)*(o.lv-1))*(colOn?1.25:1),sp:o.t==='mortar'?200:330,big:o.t==='mortar'})}}
- for(let q=shots.length-1;q>=0;q--){const s=shots[q];if(foes.indexOf(s.f)<0){shots.splice(q,1);continue}const dx=s.f.x-s.x,dy=s.f.y-s.y,d=Math.hypot(dx,dy),sp=s.sp*dt;
+ for(let q=shots.length-1;q>=0;q--){const s=shots[q];if(foes.indexOf(s.f)<0){shots.splice(q,1);continue}if(s.hold>0){s.hold-=dt;continue}const dx=s.f.x-s.x,dy=s.f.y-s.y,d=Math.hypot(dx,dy),sp=s.sp*dt;
   if(d<sp+8){shots.splice(q,1);landShot(s);continue}
   s.x+=dx/d*sp;s.y+=dy/d*sp;s.a=Math.atan2(dy,dx)}}
 function killFoe(q,f,C){foes.splice(q,1);if(f===MARK)MARK=null;S.stats.kills++;snd('pop');if(!f.polite)react('kill');
@@ -2544,8 +2557,8 @@ function drawFoes(t){const C=shipC();
   const ic=(f.hex>0?'🧿':'')+(f.slow>0?'🐌':'')+(f.bleed>0?'🪱':'')+(f.pause>0?'🥞':'');if(ic){ctx.font='11px serif';ctx.textAlign='center';ctx.fillText(ic,x,y+r+16)}}
  const showW=new Set();for(let q=shots.length-1,n=0;q>=0&&n<2;q--)if(shots[q].w){showW.add(shots[q]);n++}
  if(ft.length>14)ft.splice(0,ft.length-14);
- for(const s of shots){const {x,y}=toScr(s,C);
-  if(s.w){if(showW.has(s))bubble(x,y,s.w,['#6a5038','#8a1a1a','#5a1a8a'][s.wt||0]);else{ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('💬',x,y)}}
+ for(const s of shots){if(s.hold>0)continue;const {x,y}=toScr(s,C);
+  if(s.w){if(showW.has(s))insultBub(s,x,y,['#6a5038','#8a1a1a','#5a1a8a'][s.wt||0]);else{ctx.font='15px serif';ctx.textAlign='center';ctx.fillText('💬',x,y)}}
   else if(s.crumpet)drawCrumpet(x,y,t);
   else if(s.big){ctx.fillStyle='#777';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}
   else{ctx.save();ctx.translate(x,y);ctx.rotate(s.a||0);ctx.strokeStyle='#ccc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(4,0);ctx.stroke();ctx.fillStyle='#ddd';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(2,-3);ctx.lineTo(2,3);ctx.fill();ctx.restore()}}
@@ -2741,14 +2754,21 @@ function drawHat(c,x,y,t){const hat=c.hat,top=y-4.4,st=()=>{ctx.strokeStyle=OUT;
  ctx.restore()}
 
 /* ================= SPEECH BUBBLES: named, roomier, readable ================= */
-function bubble(x,y,text,col,name){const fs=Math.round(Math.max(11,Math.min(14,12.5*Z))),key=fs+'|'+(name||'')+'|'+(col||'')+'|'+text,F=`${fs}px Georgia,"Times New Roman",serif`,NF=`10.5px 'IM Fell English SC',Georgia,serif`;let m=BCACHE.get(key);
+/* A flying insult: centred on its shot, so it leaves the bell and follows the horn's line exactly. Unlike speech it is never nudged
+   off other bubbles or slid in from the screen edge; it swells out of the bell, shrinks to fit near an edge, and narrows into its target. */
+function insultBub(s,x,y,col){const m=bubSprite(s.w,col),g=Math.hypot(s.x-s.x0,s.y-s.y0)*zoom,d=Math.hypot(s.f.x-s.x,s.f.y-s.y)*zoom,k=Math.max(.22,Math.min(1,.22+g/70,.3+d/90,Math.max(.6,(Math.min(x,W-x)-4)/(m.w/2)))),a=(s.a||0)+Math.PI,c=Math.cos(a),n=Math.sin(a),R=Math.min(m.w/2/Math.max(.01,Math.abs(c)),m.h/2/Math.max(.01,Math.abs(n)))+9;
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.beginPath();ctx.moveTo(-n*7,c*7);ctx.lineTo(c*R,n*R);ctx.lineTo(n*7,-c*7);ctx.closePath();ctx.fillStyle='#f0e0b8';ctx.fill();ctx.strokeStyle='#5a3a12';ctx.lineWidth=1.1;ctx.stroke();
+ ctx.drawImage(m.spr,-m.w/2,-m.h/2,m.spr.width/DPR,m.spr.height/DPR);ctx.restore()}
+function bubSprite(text,col,name){const fs=Math.round(Math.max(11,Math.min(14,12.5*Z))),key=fs+'|'+(name||'')+'|'+(col||'')+'|'+text,F=`${fs}px Georgia,"Times New Roman",serif`,NF=`10.5px 'IM Fell English SC',Georgia,serif`;let m=BCACHE.get(key);
  if(!m){if(BCACHE.size>300)BCACHE.clear();ctx.font=F;const lines=wrapText(text,27);let w=Math.max(...lines.map(l=>ctx.measureText(l).width));if(name){ctx.font=NF;w=Math.max(w,ctx.measureText(name).width+6)}m={lines,w:w+20,lh:fs+3};BCACHE.set(key,m)}
- const {lines,w,lh}=m,nh=name?12:0,h=lines.length*lh+11+nh,tx=x;
+ const {lines,w,lh}=m,nh=name?12:0,h=m.h=lines.length*lh+11+nh;
  if(!m.spr||m.dpr!==DPR){const c=document.createElement('canvas'),sc=DPR;c.width=Math.ceil((w+6)*sc);c.height=Math.ceil((h+7)*sc);const sv=ctx;ctx=c.getContext('2d');ctx.scale(sc,sc);
   try{ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.roundRect(2.5,3.5,w,h,8);ctx.fill();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#fbf3de');g.addColorStop(1,'#e6d2a4');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(0,0,w,h,8);ctx.fill();
    ctx.strokeStyle='#5a3a12';ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(0,0,w,h,8);ctx.stroke();ctx.strokeStyle='rgba(201,154,59,.55)';ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(2.5,2.5,w-5,h-5,6);ctx.stroke();
    if(name){ctx.font=NF;ctx.textAlign='left';ctx.fillStyle='#8a5a14';ctx.fillText(name,9,12.5);ctx.strokeStyle='rgba(138,90,20,.35)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(9,15);ctx.lineTo(w-9,15);ctx.stroke()}
    ctx.font=F;ctx.textAlign='center';ctx.fillStyle=col||'#2b1a0e';lines.forEach((l,k)=>ctx.fillText(l,w/2,nh+6+lh*(k+.8)))}finally{ctx=sv}m.spr=c;m.dpr=DPR}
+ return m}
+function bubble(x,y,text,col,name){const m=bubSprite(text,col,name),{w,h}=m,tx=x;
  for(let g=0;g<6;g++){const hit=BUBS.find(r=>Math.abs(r.x-x)<(r.w+w)/2&&y-h<r.y&&y>r.y-r.h);if(!hit)break;y=hit.y-hit.h-5}
  x=Math.max(w/2+6,Math.min(W-w/2-6,x));BUBS.push({x,y,w,h});const L=Math.round((x-w/2)*DPR)/DPR,T=Math.round((y-h)*DPR)/DPR;y=T+h;const tip=Math.round(Math.max(L+10,Math.min(L+w-10,tx)));
  ctx.drawImage(m.spr,L,T,m.spr.width/DPR,m.spr.height/DPR);
