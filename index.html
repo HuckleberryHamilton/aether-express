@@ -326,7 +326,7 @@ const EQUIP={
  gloves:{name:'Kid-Leather Work Gloves',d:'Manual scavenge +50% per level.',base:{wood:10,plant:5},max:5},
  spectacles:{name:'Theatre Spectacles',d:'Spot finer salvage. All production +8% per level.',base:{wood:20,iron:5},max:5,req:'smelting'},
  boiler:{name:'Copper Boiler Valves',d:'Furnaces & forges +20% per level.',base:{iron:20,stone:20},max:5,req:'smelting'},
- crew:{name:'Recruit a Passenger',d:'Another pair of hands (and mouth, and lungs). Needs a free berth.',base:{plant:15,wood:15},max:9},
+ crew:{name:'Recruit a Passenger',d:'Another pair of hands (and mouth, and lungs). Needs a free berth.',base:{plant:15,wood:15},max:12},
 };
 
 /* ================= LEGACY (persists across voyages) ================= */
@@ -501,6 +501,15 @@ const CAST=[
  {n:'Duchess Honoria Prattle-Bunting',s:'the Duchess',p:'Formidable dowager. Has outlived three husbands and a horse.',lady:1,
   atk:['Fie upon your herringbone!','I shall strike you from my will, and you are not even IN it!','May your parasol turn inside out in every breeze!','Stand up straight when I insult you!'],
   idle:['In MY day, space was smaller.','Posture, everyone.','I’ve buried better carriages than this.']},
+ {n:'Miss Prudence Hatchett',s:'Miss Hatchett',p:'Governess between positions. Has never lost a pupil, a glove, or an argument.',lady:1,
+  atk:['Off the furniture this instant!','Elbows OFF the hull!','I shall be speaking to your mother!','One hundred lines: “I must not wobble.”'],
+  idle:['Sit up straight. Yes, you.','We do not run in the carriage.','I have my eye on all of you. Both eyes.']},
+ {n:'Mr. Ignatius Sprocket',s:'Mr. Sprocket',p:'Self-taught inventor. Has patented the pocket kettle, the self-buttering scone and, by accident, a small fire. Builds things quickly. Mostly the right things.',lady:0,
+  atk:['Patent pending: YOUR DEPARTURE!','I’ve built a better jelly out of string and spite!','Your design is fundamentally flawed!','Back to the drawing board with you!'],
+  idle:['If I just adjust this… *clank*','Nobody touch that. It’s thinking.','I could improve the kettle. Or explode it. One of the two.']},
+ {n:'Miss Amelia Gusset',s:'Miss Gusset',p:'Lady aeronaut. Has flown higher than anyone alive. Will mention it.',lady:1,
+  atk:['I’ve met nastier weather over Dorset!','Clear the airway, you seasick sponge!','Ballast! Drop the ballast! That means you!','Float off, you overinflated haggis!'],
+  idle:['Lovely altitude today.','I once sneezed at twenty thousand feet. It froze solid.','Has anyone seen my sandbags?']},
 ];
 /* insults come in three grades. Which grade a gunner reaches depends on their knack for it (talent), how much
    practice they've had at the Horn (rank), and how good the Horn is (level). Strangers from Beyond improve too. */
@@ -541,6 +550,15 @@ const INS={
 11:[['Hm. No.','Go.','You. Leave.','Unacceptable.'],
    ['Fie upon your herringbone!','I shall strike you from my will, and you are not even IN it!','May your parasol turn inside out in every breeze!','Stand up straight when I insult you!','Your tentacles are a disgrace to fringe!'],
    ['I have dismissed better from my presence for holding a fork improperly!','You will be remembered, briefly, as a stain on the second-best tablecloth!','I have outlived three husbands, a horse, and a better jelly than you!','Your family tree is a puddle with ideas above its station!','Curtsy before you flee! Lower! LOWER! Pitiful!']],
+12:[['Ahem.','That will do.','I am counting to three.','Manners!'],
+   ['Off the furniture this instant!','Elbows OFF the hull!','I shall be speaking to your mother!','One hundred lines: “I must not wobble.”','Did I say you could latch? I did not.'],
+   ['You are a sticky, ill-bred pudding, and you will go and stand in the void until you can behave!','I have taught dukes to say please, and I shall teach you to say goodbye!','Your tentacles are filthy, your posture is a disgrace and your French is non-existent!','I have seen better conduct from a jam tart at a christening!','Go and stand in the corner of the cosmos and face the wall!']],
+13:[['Er… boo! Mechanically!','Shoo, by steam!','Go away! I’ll build a sign!','Begone, er… unit!'],
+   ['Patent pending: YOUR DEPARTURE!','I’ve built a better jelly out of string and spite!','Your design is fundamentally flawed!','Back to the drawing board with you!','You have the engineering of a wet paper bag!'],
+   ['I have counted the bolts you are missing, and it is ALL of them!','If you were an invention, I’d have dropped you off a bridge just to see what happened!','You are the squeaky cog in the great engine of the universe, and I am the oil can of contempt!','I once built a mechanical insult engine. It took one look at you and resigned!','My failed prototypes had more backbone, and one of them was a soup!']],
+14:[['Shoo! Downwind!','Away! Out of my sky!','Mind the rigging!','Off you float!'],
+   ['I’ve met nastier weather over Dorset!','Clear the airway, you seasick sponge!','Ballast! Drop the ballast! That means you!','Float off, you overinflated haggis!','You have all the lift of a wet sandbag!'],
+   ['I have been struck by lightning twice, and both bolts had more charm than you!','You are a deflated gasbag with delusions of altitude!','I have dropped sandbags with more personality than you on to better men than you!','At twenty thousand feet even the clouds looked down on you, and they were BELOW me!','You are the leaky valve in the great balloon of creation!']],
 guest:[['Oh, do go away!','Shoo, wobbly fellow!','Please leave? Please?'],['I shall complain to the conductor!','Your conduct is not in the brochure!','I paid for first class, not jellies!'],['I shall write to the railway company about you, in green ink!','You are the reason I travel with a hatpin!']],
 alien:[['May your hat sit crooked for a thousand moons!','Begone! *tips hat aggressively*','I curse your tea to be lukewarm! Is that strong enough?'],['You are a… what is the word… a COD!','I disapprove of you with all four elbows!','Your manners are absent! I looked!'],['Sir, you are an impertinent pudding and I shall not pass you the marmalade!','On my moon we would eat you. Here we merely tut. TUT!','I have learned the word “bounder” and I am using it ALL on you!']],
 blob:[['Go home, cousin!','Shoo! Family or not!'],['Mother would be ASHAMED of you!','You give jellies a bad name, cousin!','Go home! And wash your tentacles!'],['Cousin Mortimer, I have told the whole family about the incident with the lamp-post!','You were the runt of the spawning and Grandmother kept a diary about it!']],
@@ -558,6 +576,8 @@ const COATS=['#3a2a5a','#2a4a3a','#5a2a2a','#2a2a2a','#5a4a2a','#2a3a5a','#4a2a4
 const HAIR=['#3a2210','#6a4a2a','#1a1a1a','#a0a0a0','#c08040','#e0e0e0'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 if(!S.roster){const idx=CAST.map((_,i)=>i).sort(()=>Math.random()-.5);S.roster=idx.map(i=>{const c=CAST[i];return{ci:i,hat:pick(c.lady?L_HATS:M_HATS),coat:pick(COATS),acc:pick(c.lady?L_ACC:M_ACC),hair:pick(HAIR),acc2:c.lady?null:(Math.random()<.4?pick(['mustache','monocle']):null)}});save()}
+/* newer gentlefolk join an existing voyage's passenger list as later recruits */
+for(let i=0;i<CAST.length;i++)if(!S.roster.some(r=>r.ci===i)){const c=CAST[i];S.roster.push({ci:i,hat:pick(c.lady?L_HATS:M_HATS),coat:pick(COATS),acc:pick(c.lady?L_ACC:M_ACC),hair:pick(HAIR),acc2:null})}
 const LOOK={
 0:{coat:'#8e1c1c',trouser:'#1c1c2a',hat:'shako',acc:'mustache',acc2:'monocle',hair:'#e6e2da',extra:'mil',vest:'#6e1414'},
 1:{coat:'#c77a95',hat:'feather',acc:'pearls',acc2:null,hair:'#c9873e',trim:'#f4e0e6'},
@@ -571,6 +591,9 @@ const LOOK={
 9:{coat:'#4c2a5e',hat:'turban',acc:'shawl',acc2:null,hair:'#16101a',trim:'#b0782a'},
 10:{coat:'#a8915c',trouser:'#7e6a42',hat:'pith',acc:'mustache',acc2:null,hair:'#c08040',vest:'#7e6a42',tie:'#2a5a3a'},
 11:{coat:'#3a1a4c',hat:'tiara',acc:'pearls',acc2:null,hair:'#ecebe6',extra:'grand',trim:'#c99a3b'},
+12:{coat:'#34404e',hat:'prim',acc:'specs',acc2:null,hair:'#5a3a22',trim:'#ece6da'},
+13:{coat:'#5a3a24',trouser:'#3a2c20',hat:'topgoggle',hatband:'#2a6a5a',acc:'chops',acc2:null,hair:'#b8501e',extra:'wild',vest:'#8a6a2a',tie:'#1e5a5a'},
+14:{coat:'#7a3a1e',hat:'aviator',acc:null,acc2:null,hair:'#d8a040',trim:'#efe6cc'},
 };
 const people=S.roster.map((r,k)=>Object.assign({},r,CAST[r.ci],LOOK[r.ci]||{},{ph:Math.random()*6,k}));
 
@@ -720,6 +743,33 @@ const DLG=[
  job:['Acceptable.','About time somebody did something.'],low:['I have never been hungry. I refuse to start now.','Fetch the bread. NOW.'],
  build:['Hmm. Serviceable.','I’ve seen worse. On a farm.'],expand:['A new wing. Like the country house, but worse.','Room to disapprove from a distance.'],
  greet:['Curtsy. Lower. Lower. Adequate.','Welcome. Do not touch anything.'],study:['Cleverness is so very middle class.']},
+{ // Miss Hatchett
+ idle:['Sit up straight. Yes, you.','We do not run in the carriage.','I have my eye on all of you. Both eyes.','Tea at four. Not five past. Four.','I once governed six Pembroke children at once. Space is restful by comparison.','Hands where I can see them.'],
+ open:['{O}, your collar is crooked.','{O}, have you washed behind your ears? In space?'],
+ reply:['We shall see.','That is quite enough of that.','Hm. Acceptable.','I will allow it. Once.'],
+ retort:['Go and stand in the corner.','I shall be writing to your mother.','That will do.'],
+ kill:['And do not come back until you can behave.','Dismissed. Quietly.'],hurt:['Nobody panic. Panic is untidy.','Single file to the ferns!'],
+ job:['A job done properly. Gold star.','There. Was that so hard?'],low:['We shall have bread and butter. And no complaints.','Supper is earned, not expected.'],
+ build:['Neat work. Put the tools away.','Very good. Now tidy up.'],expand:['More room for good posture.','A new wing. I shall make it a schoolroom.'],
+ greet:['How do you do. Shoes off the seats.','Welcome. Wipe your feet.'],study:['Learning! At last, something useful.']},
+{ // Mr. Sprocket
+ idle:['If I just adjust this… *clank*','Nobody touch that. It’s thinking.','I could improve the kettle. Or explode it. One of the two.','Has anyone got a spare spring? Or a fork?','This bolt is left-handed. I knew it.','Eureka! No. Wait. Not eureka.'],
+ open:['{O}, may I borrow your watch? I’ll give it back. Improved.','{O}, hold this. Don’t let go. Don’t let go!'],
+ reply:['Interesting! Could it be made of brass?','Hm, needs a bigger spring.','I’ll draw up the plans!','Yes, yes, but does it whistle?'],
+ retort:['I’ll be in the workshop.','Fine. I shall invent an apology.','Noted, and filed under “later”.'],
+ kill:['Ha! The mechanism works!','Field-tested! Splendid!'],hurt:['That was NOT in the specifications!','Somebody fetch a spanner!'],
+ job:['Payment! I can buy more springs.','Excellent. Deliverables delivered.'],low:['I can’t invent on an empty stomach.','Could we bake the spare cogs?'],
+ build:['Oh, lovely joinery!','Let me at it! I have improvements!'],expand:['More floor! More workbench!','Splendid. Room for the big lathe.'],
+ greet:['Hello! Mind the wires.','Welcome aboard. Don’t touch the blue lever.'],study:['Research! Can I build it yet?']},
+{ // Miss Gusset
+ idle:['Lovely altitude today.','I once sneezed at twenty thousand feet. It froze solid.','Has anyone seen my sandbags?','Wind’s from the north. Or up. Hard to say out here.','I’ve flown over the Alps in my nightgown. Long story.','This is the highest I’ve ever been. Don’t tell anyone.'],
+ open:['{O}, you’d make decent ballast.','{O}, ever been up in a balloon? Not counting this one.'],
+ reply:['Splendid! Full steam aloft!','Hm, I’ve seen it done better at altitude.','Rather!','Steady as she floats.'],
+ retort:['I’ll be in the crow’s nest. We haven’t got one. I’ll be near where it would be.','Pfft. Landlubber.','Well, I never. Not on the ground, anyway.'],
+ kill:['Blown clean out of the sky!','Tally-ho! Down it goes!'],hurt:['Hold on to your hats!','Turbulence! Brace!'],
+ job:['Ha! Paid, and not a single crash.','A smooth landing, that.'],low:['I’ve eaten worse in a gondola. Mostly snow.','Supper would lift spirits. And me.'],
+ build:['Nicely trimmed!','She’ll fly better for that.'],expand:['More lift! Well, more floor.','A bigger gondola. Splendid.'],
+ greet:['Hello! Ever flown?','Welcome aboard. Mind the drop.'],study:['If it goes up, I’m interested.']},
 ];
 const GDLG={idle:['Are we there yet?','Splendid carriage. Could use a chandelier.','I was promised a window.','My hatbox! Has anyone seen my hatbox?','Is this the express?'],
  open:['The dining car must be this way, {o}. Surely.','You’ve all been up here for ages, I’m told, {o}.','It’s always this exciting, I suppose, {o}.','That big kettle is for tea, I assume, {o}.'],
@@ -835,7 +885,37 @@ function drawGrappleRope(k,t){const G=GR[k];if(!G)return;const w=winchPos(k);
 /* ================= FOES & WEAPONS ================= */
 let foeT=35;const WCD={},HEXT={},HBELL={};
 function shipC(){return P(CX,CY,10)}
-function spawnFoe(){const ej=escortJob();const big=S.t>300&&Math.random()<.35,pr=(Math.random()-.5)*H*.5,ad=W*.8;const hp=big?8:3+Math.floor(S.t/200);foes.push({x:TR.x*ad-TR.y*pr,y:TR.y*ad+TR.x*pr,hp,max:hp,big,ph:Math.random()*6,hit:0,tb:ej&&Math.random()<.6})}
+function spawnFoe(){const ej=escortJob();const big=S.t>300&&Math.random()<.35,pr=(Math.random()-.5)*H*.5,ad=W*.8,rk=Math.random(),kind=window.__fkind||(big?null:S.t>240&&rk<.17?'magpie':S.t>600&&rk<.3?'stiff':null),bg=big&&!kind;
+ const hp=kind==='magpie'?2+Math.floor(S.t/500):kind==='stiff'?Math.round((3+Math.floor(S.t/200))*1.5):bg?8:3+Math.floor(S.t/200);const f={x:TR.x*ad-TR.y*pr,y:TR.y*ad+TR.x*pr,hp,max:hp,big:bg,kind,ph:Math.random()*6,hit:0,tb:kind!=='magpie'&&ej&&Math.random()<.6};foes.push(f);return f}
+function foeTip(){for(const f of foes){if(f.kind==='magpie'&&!LEG.tipMag){LEG.tipMag=1;saveLeg();setTimeout(()=>toast('🐦 <b>Aether Magpie!</b> Fast and fragile. It grabs whatever’s shiny off the deck and makes a run for it. Tap it to mark it, then shoot it down on the way out to get everything back.'),1800)}
+ if(f.kind==='stiff'&&!LEG.tipStiff){LEG.tipStiff=1;saveLeg();setTimeout(()=>toast('🎩 <b>Stiff-Upper Jelly!</b> Ordinary insults roll right off it. Crumpets, ballista bolts and mortar boulders hit it hard, and only a truly <i>devastating</i> insult gets through.'),1800)}}}
+/* ---------- new villains: the Aether Magpie (steals and flees) and the Stiff-Upper Jelly (shrugs off ordinary insults) ---------- */
+const MAGINS=[['Thief!','Put that BACK!','Shoo, you feathered pickpocket!'],['Unhand my iron, you squawking cutpurse!','You’re a common magpie and an uncommon scoundrel!','Stop, thief! In the name of the railway company!'],['You are a feathered footpad, a beaked burglar and a disgrace to the whole of ornithology!','I shall have you stuffed, mounted and labelled “Common Crook”!']];
+function knockOff(f,txt){f.latch=null;const d=Math.hypot(f.x,f.y);const ux=d>1?f.x/d:Math.cos(f.ph),uy=d>1?f.y/d:Math.sin(f.ph);f.x+=ux*80;f.y+=uy*80;ft.push({x:f.x,y:f.y-34,s:txt,l:60})}
+function lootStr(l){return l&&Object.keys(l).length?Object.keys(l).map(r=>ICON[r]+l[r]).join(' '):'nothing at all'}
+function updMagpie(f,q,dt){f.hit=Math.max(0,f.hit-dt);const sl=(f.slow>0?.45:1)*(f.pause>0?0:1);f.flap=(f.flap||0)+dt*(f.loot?15:11);
+ if(!f.loot){const d=Math.hypot(f.x,f.y)||1,sp=44*dt*sl,wv=Math.sin(S.t*4+f.ph)*.7*sl;f.x+=-f.x/d*sp-f.y/d*wv;f.y+=-f.y/d*sp+f.x/d*wv;
+  if(d<TW*1.5){const pool=RES.filter(r=>S.res[r]>=3),r=pool.includes('iron')?'iron':pool.length?pick(pool):null;f.loot={};if(r){const n=Math.min(Math.floor(S.res[r]),Math.round(4+S.t/150));S.res[r]-=n;f.loot[r]=n}
+   f.vx=f.x/d;f.vy=f.y/d;shake=3;snd('clink');toast(r?`🐦 The magpie snatched ${lootStr(f.loot)}! Shoot it down before it gets away!`:'🐦 The magpie found nothing shiny and is leaving in a huff.');react('hurt',1);ft.push({x:f.x,y:f.y-26,s:'*SQUAWK!*',l:55})}}
+ else{const sp=38*dt*sl;f.x+=f.vx*sp;f.y+=f.vy*sp+Math.sin(S.t*6+f.ph)*.3*sl;
+  if(Math.hypot(f.x,f.y)>Math.hypot(W,H)*.62){foes.splice(q,1);if(f===MARK)MARK=null;if(Object.keys(f.loot).length){toast(`🐦 The magpie got away with ${lootStr(f.loot)}. Wretched bird.`);react('hurt',1)}}}}
+function drawMagpie(f,x,y,r,t){const fl=Math.sin(f.flap||0),dir=(f.loot?f.vx:-f.x)>=0?1:-1;ctx.save();ctx.translate(x,y);ctx.scale(dir*r/12,r/12);
+ if(!LOWFX)glow(0,0,26,'120,170,255',.18);
+ ctx.fillStyle='#14161c';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-20,-3+fl);ctx.lineTo(-21,2+fl);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#3a6ad0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-19,-.5+fl);ctx.stroke();
+ ctx.fillStyle='#0e0f14';ctx.beginPath();ctx.moveTo(-3,-2);ctx.quadraticCurveTo(-6,-12-fl*9,-15,-10-fl*12);ctx.quadraticCurveTo(-7,-3,-1,0);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f4f2ee';ctx.beginPath();ctx.moveTo(-5,-4-fl*2);ctx.quadraticCurveTo(-8,-8-fl*6,-11,-8-fl*8);ctx.quadraticCurveTo(-8,-4,-4,-2);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#16181e';ctx.beginPath();ctx.ellipse(0,0,8,4.6,-.1,0,7);ctx.fill();
+ ctx.fillStyle='#f4f2ee';ctx.beginPath();ctx.ellipse(1,2,5,2.6,-.1,0,7);ctx.fill();
+ ctx.fillStyle='#16181e';ctx.beginPath();ctx.arc(8,-2.4,3.6,0,7);ctx.fill();
+ ctx.fillStyle='#2a2a30';ctx.beginPath();ctx.moveTo(11,-3.4);ctx.lineTo(15.5,-2);ctx.lineTo(11,-1);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(9,-3.2,1.2,0,7);ctx.fill();ctx.fillStyle='#200';ctx.beginPath();ctx.arc(9.4,-3.1,.6,0,7);ctx.fill();
+ ctx.strokeStyle='#3a6ad0';ctx.globalAlpha=.6;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,-1,5,3.6,5);ctx.stroke();ctx.globalAlpha=1;
+ if(f.loot&&Object.keys(f.loot).length){ctx.fillStyle='#8a6a3a';ctx.beginPath();ctx.ellipse(2,7,3.4,3,0,0,7);ctx.fill();ctx.strokeStyle='#4a3010';ctx.lineWidth=.6;ctx.stroke();ctx.fillStyle='#f0c850';ctx.beginPath();ctx.arc(2,4.4,1.2,0,7);ctx.fill();if(Math.sin(t*7+f.ph)>.6){ctx.fillStyle='#fff';ctx.fillRect(1.6,2.4,.8,2.6);ctx.fillRect(.7,3.3,2.6,.8)}}
+ if(f.hit>0){ctx.globalAlpha=Math.min(1,f.hit*3);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(2,-1,11,6,0,0,7);ctx.fill();ctx.globalAlpha=1}
+ ctx.restore();
+ ctx.fillStyle='#000a';ctx.fillRect(x-r,y-r-10,r*2,4);ctx.fillStyle='#e05a6a';ctx.fillRect(x-r,y-r-10,r*2*Math.max(0,f.hp)/f.max,4);ctx.strokeStyle='#efe0bd66';ctx.lineWidth=.6;ctx.strokeRect(x-r,y-r-10,r*2,4)}
+
 window.__spawnFoe=spawnFoe;
 function nearestFoe(){let b=null,bd=1e9;for(const f of foes){const d=Math.hypot(f.x,f.y);if(d<bd){bd=d;b=f}}return b}
 function wrapText(s,max){const w=s.split(' '),out=[];let l='';for(const x of w){if((l+' '+x).trim().length>max){out.push(l.trim());l=x}else l+=' '+x}out.push(l.trim());return out}
@@ -1449,21 +1529,23 @@ function drawBanner(t){if(bannerT<=0)return;const a=Math.min(1,bannerT*1.5)*(Mat
  ctx.font="italic 17px 'IM Fell English',serif";ctx.lineWidth=4;ctx.strokeText(bannerSub,W/2,y+28);ctx.fillStyle='#efe0bd';ctx.fillText(bannerSub,W/2,y+28);ctx.restore()}
 
 /* ================= JELLIES ================= */
-function drawJelly(f,x,y,r,t){const pu=Math.sin(t*3.2+f.ph),lat=!!f.latch,rx=r*(1+pu*.07)*(lat?1.15:1),ry=r*(.92-pu*.08)*(lat?.62:1),hue=f.big?'255,110,190':'180,120,255',deep=f.big?'110,20,80':'60,25,120';
+function drawJelly(f,x,y,r,t){const pu=Math.sin(t*3.2+f.ph),lat=!!f.latch,rx=r*(1+pu*.07)*(lat?1.15:1),ry=r*(.92-pu*.08)*(lat?.62:1),hue=f.kind==='stiff'?'150,170,195':f.big?'255,110,190':'180,120,255',deep=f.kind==='stiff'?'40,52,72':f.big?'110,20,80':'60,25,120';
  ctx.save();glow(x,y,r*2.4,hue,.32);ctx.lineCap='round';
  if(lat){const [i,j]=keyXY(f.latch);[[i+.06,j+.06],[i+.94,j+.06],[i+.94,j+.94],[i+.06,j+.94],[i+.5,j+.02],[i+.98,j+.5],[i+.5,j+.98],[i+.02,j+.5]].forEach((c,n)=>{const e=P(c[0],c[1],1),sx=x+(e.x-x)*.25,sy=y+ry*.2,w=Math.sin(t*5+n)*4;ctx.strokeStyle=`rgba(${hue},.8)`;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+e.x)/2+w,(sy+e.y)/2-6+w,e.x,e.y);ctx.stroke();ctx.fillStyle=`rgba(${deep},.85)`;ctx.beginPath();ctx.arc(e.x,e.y,2.2+Math.max(0,Math.sin(t*6+n))*1.5,0,7);ctx.fill()})}
  else{for(let k=0;k<7;k++){const bx=x+(k-3)/3*rx*.78,L=r*(2.2+((k*37)%5)*.25);let px=bx,py=y+ry*.2;ctx.strokeStyle=`rgba(${hue},${.6-Math.abs(k-3)*.07})`;for(let s=1;s<=5;s++){const nx=bx+Math.sin(t*3+k*1.3+f.ph+s*.8)*s*1.6,ny=y+ry*.2+L*s/5;ctx.lineWidth=2.2*(1-s/6)+.4;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(nx,ny);ctx.stroke();px=nx;py=ny}
    if(k%2===0){ctx.fillStyle=`rgba(255,230,255,${.5+.5*Math.sin(t*4+k)})`;ctx.beginPath();ctx.arc(px,py,1.3,0,7);ctx.fill()}}
-  ctx.strokeStyle=`rgba(${f.big?'255,170,220':'220,170,255'},.6)`;ctx.lineWidth=3;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(x+s*rx*.15,y+ry*.1);for(let q=1;q<=4;q++)ctx.lineTo(x+s*rx*.15+Math.sin(t*2.5+q+s)*3,y+ry*.1+q*r*.32);ctx.stroke()}}
+  ctx.strokeStyle=`rgba(${f.kind==='stiff'?'190,205,225':f.big?'255,170,220':'220,170,255'},.6)`;ctx.lineWidth=3;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(x+s*rx*.15,y+ry*.1);for(let q=1;q<=4;q++)ctx.lineTo(x+s*rx*.15+Math.sin(t*2.5+q+s)*3,y+ry*.1+q*r*.32);ctx.stroke()}}
  const bg=ctx.createRadialGradient(x-rx*.35,y-ry*.6,r*.08,x,y-ry*.1,rx*1.15);bg.addColorStop(0,'rgba(255,245,255,.97)');bg.addColorStop(.3,`rgba(${hue},.82)`);bg.addColorStop(1,`rgba(${deep},.72)`);
  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,Math.PI,0);for(let q=0;q<8;q++){const x0=x+rx-q*rx/4,x1=x0-rx/4;ctx.quadraticCurveTo((x0+x1)/2,y+ry*.28,x1,y)}ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,230,255,.55)';ctx.lineWidth=1;ctx.stroke();
  ctx.strokeStyle='rgba(255,255,255,.16)';for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(x,y-ry*.85);ctx.quadraticCurveTo(x+q*rx*.3,y-ry*.5,x+q*rx*.42,y);ctx.stroke()}
- ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${f.big?'255,140,200':'200,150,255'},${.35+.2*pu})`;for(let q=0;q<4;q++){const a=q*1.57+t*.3;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*rx*.3,y-ry*.35+Math.sin(a)*ry*.15,rx*.12,ry*.07,a,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over';
+ ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${f.kind==='stiff'?'200,215,235':f.big?'255,140,200':'200,150,255'},${.35+.2*pu})`;for(let q=0;q<4;q++){const a=q*1.57+t*.3;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*rx*.3,y-ry*.35+Math.sin(a)*ry*.15,rx*.12,ry*.07,a,0,7);ctx.fill()}ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(x-rx*.4,y-ry*.6,rx*.18,ry*.1,-.6,0,7);ctx.fill();
- if(!LOWFX){glow(x,y-ry*.35,rx*1.05,hue,.3+.18*pu,.8,true);if(!lat&&Math.random()<.18)parts.push({x:x+(Math.random()-.5)*rx*1.4,y:y+ry*(.2+Math.random()*.8),vx:(Math.random()-.5)*.3,vy:.15+Math.random()*.3,l:28+Math.random()*20,c:f.big?'#ffa0d8':'#c9a0ff',t:'f'})}
+ if(!LOWFX){glow(x,y-ry*.35,rx*1.05,hue,.3+.18*pu,.8,true);if(!lat&&Math.random()<.18)parts.push({x:x+(Math.random()-.5)*rx*1.4,y:y+ry*(.2+Math.random()*.8),vx:(Math.random()-.5)*.3,vy:.15+Math.random()*.3,l:28+Math.random()*20,c:f.kind==='stiff'?'#b8c8e0':f.big?'#ffa0d8':'#c9a0ff',t:'f'})}
  const ey=y-ry*.3;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-rx*.28,ey,2.6,0,7);ctx.arc(x+rx*.28,ey,2.6,0,7);ctx.fill();ctx.fillStyle='#1a0820';ctx.beginPath();ctx.arc(x-rx*.28+.6,ey+.4,1.4,0,7);ctx.arc(x+rx*.28-.6,ey+.4,1.4,0,7);ctx.fill();
  ctx.strokeStyle='#1a0820';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-rx*.44,ey-4);ctx.lineTo(x-rx*.14,ey-2.4);ctx.moveTo(x+rx*.44,ey-4);ctx.lineTo(x+rx*.14,ey-2.4);ctx.stroke();
  if(lat){ctx.lineWidth=1;ctx.beginPath();for(let q=0;q<=6;q++)ctx.lineTo(x-4+q*1.33,ey+4+(q%2?2.2:0)*(.5+.5*Math.sin(t*10)));ctx.stroke()}
+ if(f.kind==='stiff'){const hx=x+rx*.05,hy=y-ry*.92;ctx.fillStyle='#16161c';ctx.beginPath();ctx.ellipse(hx,hy,rx*.44,rx*.11,-.08,0,7);ctx.fill();ctx.fillRect(hx-rx*.25,hy-rx*.5,rx*.5,rx*.5);ctx.beginPath();ctx.ellipse(hx,hy-rx*.5,rx*.25,rx*.06,0,0,7);ctx.fill();ctx.fillStyle='#6a2a2a';ctx.fillRect(hx-rx*.25,hy-rx*.16,rx*.5,rx*.09);
+  ctx.strokeStyle='#e8c36a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+rx*.28,ey,3.6,0,7);ctx.stroke();ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x+rx*.28+3,ey+2.4);ctx.quadraticCurveTo(x+rx*.5,ey+8,x+rx*.2,y+ry*.1);ctx.stroke();if(!lat){ctx.strokeStyle='#1a0820';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-4,ey+5.5);ctx.lineTo(x+4,ey+5.5);ctx.stroke()}}
  if(f.hit>0){ctx.globalAlpha=Math.min(1,f.hit*3);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y-ry*.4,rx,ry*.7,0,0,7);ctx.fill();ctx.globalAlpha=1}
  ctx.fillStyle='#000a';ctx.fillRect(x-r,y-ry-9,r*2,4);ctx.fillStyle='#e05a6a';ctx.fillRect(x-r,y-ry-9,r*2*Math.max(0,f.hp)/f.max,4);ctx.strokeStyle='#efe0bd66';ctx.lineWidth=.6;ctx.strokeRect(x-r,y-ry-9,r*2,4);
  if(lat){const h=S.hull[f.latch]==null?1:S.hull[f.latch];ctx.lineWidth=3;ctx.strokeStyle='#000a';ctx.beginPath();ctx.arc(x,y-ry-21,7,0,7);ctx.stroke();ctx.strokeStyle=h<.35?(Math.sin(t*14)>0?'#ff4030':'#ffd080'):'#e8c36a';ctx.beginPath();ctx.arc(x,y-ry-21,7,-Math.PI/2,-Math.PI/2+h*6.283);ctx.stroke();ctx.font='8px serif';ctx.textAlign='center';ctx.fillText('🪵',x,y-ry-18)}
@@ -1742,7 +1824,7 @@ function hullRow(k){const h=S.hull[k];if(h==null||h>=1)return'';return `<div sty
 /* ================= BOARDING PARTIES ================= */
 let boardT=330+Math.random()*180,tapCd=0;const missiles=[];
 const WPN={umbrella:{rng:.55,cd:.9},gun:{rng:2.6,cd:2.4},china:{rng:2.2,cd:1.4}};
-const WOVR={0:'gun',1:'china',2:'china',3:'umbrella',4:'umbrella',5:'china',6:'gun',7:'umbrella',8:'gun',9:'china',10:'gun',11:'umbrella'};
+const WOVR={0:'gun',1:'china',2:'china',3:'umbrella',4:'umbrella',5:'china',6:'gun',7:'umbrella',8:'gun',9:'china',10:'gun',11:'umbrella',12:'umbrella',13:'gun',14:'china'};
 const weaponOf=p=>p.ci!=null&&WOVR[p.ci]?WOVR[p.ci]:p.kind==='blob'?'china':p.kind==='snail'?'gun':['umbrella','gun','china'][p.idx%3];
 const CRY={umbrella:['Have at you, you overgrown gherkin!','En garde! Brolly first!','Take THAT, you scaly scone!'],gun:['Load the teaspoons!','Blunderbuss, ho! Mind your heads!','Eat cutlery, you frog-faced flannel!'],china:['Not the good china! …Oh, very well, the good china!','A saucer for your trouble!','Catch, you clumsy kipper!']};
 const ABDUCT=['Unhand me, you scaly scallywag!','HELP! I am being ABDUCTED!','My hat! Mind my hat!','I demand to see your manager!'];
@@ -1894,7 +1976,7 @@ function canQueue(kind){if(WORKS.includes(kind)&&busyBuild()>=slotsBuild()){toas
 function cancelAt(k){for(const q of S.q.filter(q=>q.k===k&&q.kind!=='patch')){S.q=S.q.filter(x=>x!==q);releaseBuilder(q);if(q.kind==='build')toast(`🏗️ The ${BUILD[q.type].name} scaffolding was lost!`)}}
 function releaseBuilder(q){if(q.builder!=null){const p=byIdx(q.builder);if(p&&p.task===q.id){p.task=null;p.atSite=false}}q.builder=null}
 function siteSpot(k){const [i,j]=keyXY(k);if(walk(i,j))return{x:i+.78,y:j+.78};for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+dx,nj=j+dy;if(walk(ni,nj))return{x:ni+.5-dx*.36,y:nj+.5-dy*.36}}return{x:i+.5,y:j+.5}}
-function taskRate(q){let r=GS;if(q.builder!=null){const p=byIdx(q.builder);if(p&&!p.gone&&p.atSite&&!p.op&&!p.battle)r+=.6+(p.ci===8?.3:0)}if(q.kind!=='research'&&hasX('crystal'))r*=1.2;if((q.kind==='patch'||q.kind==='shore')&&hasX('fungus'))r*=2;if(q.kind==='research')r*=(1+.25*sumLv('library'))*(1+.15*cdn('bookworm'));else r*=1+.1*cdn('grease');return r}
+function taskRate(q){let r=GS;if(q.builder!=null){const p=byIdx(q.builder);if(p&&!p.gone&&p.atSite&&!p.op&&!p.battle)r+=.6+(p.ci===8||p.ci===13?.3:0)}if(q.kind!=='research'&&hasX('crystal'))r*=1.2;if((q.kind==='patch'||q.kind==='shore')&&hasX('fungus'))r*=2;if(q.kind==='research')r*=(1+.25*sumLv('library'))*(1+.15*cdn('bookworm'));else r*=1+.1*cdn('grease');return r}
 function assignBuilders(){const ob=onboard();for(const q of S.q){if(!q.k&&q.kind!=='expand')continue;const k=q.k||(q.plan&&q.plan.affected[0]&&(q.plan.affected[0][0]<0?'0,'+q.plan.affected[0][1]:Math.min(XN()-1,q.plan.affected[0][0])+','+q.plan.affected[0][1]));if(!k)continue;q.site=k;
  let p=q.builder!=null?byIdx(q.builder):null;if(p&&(p.gone||p.carried||p.task!==q.id)){q.builder=null;p=null}
  if(!p){let best=null,bd=1e9;const [i,j]=keyXY(k);for(const c of ob){if(c.op||c.task||c.carried||c.battle||c.brk>0||c.guest||(c.home&&stationNeeded(c.home)))continue;const d=Math.hypot(c.x-i-.5,c.y-j-.5);if(d<bd){bd=d;best=c}}if(best){q.builder=best.idx;best.task=q.id;say(best,pick(BUILDL))}}}}
@@ -2057,9 +2139,21 @@ const VOICE={
  agree:['Correct.','Finally, sense.','I shall allow it, {o}.','Precisely as I decreed.'],disagree:['No.','How very modern. I disapprove.','In my day, that would have been unthinkable.','You are mistaken, {o}. As usual.'],deflect:['That will be all.','I have spoken. Elsewhere.','We shall not discuss it.'],joke:['Hmph. That was… almost amusing.','I did not laugh. You imagined it.','Ha. Once. Do not expect another.'],
  pleased:['Adequate.','You may continue to exist, {o}.','I approve. Rarely.'],huffy:['Dismissed.','I shall strike you from my will.','Stand up straight when I disapprove of you.'],amused:['Hm. Droll.','I am… amused. Note the date.'],chime:['Silence, both of you.','Must I do everything? Very well. I win.','Posture, while you argue!'],
  grief:['{L} had good posture. I will not forget that.','I have buried no one better than {L}. And I have buried several.'],grudge:['{L} never curtsied low enough. Still. A pity.','Farewell, {L}. You were wrong about everything.'],grab:['I have you, {o}. The void may NOT have you.','Hold. On. That is an order, {o}.']},
+12:{tr:{warm:.3,proud:.7,nerve:.1,wit:.4},open:{tea:'Tea is poured from the left, {o}. I don’t care what they do in Shropshire.',home:'When we get home, {o}, I shall need references. You’ll write me one. Neatly.',jellies:'The jellies are simply badly brought up, {o}. Nobody ever told them no.',stars:'Count the stars, {o}. Out loud. It’s good for you.',ship:'This carriage wants a timetable, {o}. And a bell. Mostly a bell.',past:'I governed the Pembroke twins, {o}. Both of them. At once. Nobody else lasted a week.',food:'Finish what is on your plate, {o}. Yes, even the fern.',manners:'{t} chews with an open mouth, {o}. I have noticed. I always notice.',aliens:'Our new friends have very good posture, {o}. Several elbows, all of them tidy.',danger:'A hole in the floor is no excuse for running, {o}.',yule:'Yuletide is for gratitude, {o}, and thank-you letters. I shall check them.',night:'Bedtime, {o}. Even in space. ESPECIALLY in space.',trip:'At {x} I caught a boy climbing the lamp-posts, {o}. He came down very quickly.'},
+ agree:['Correct. Gold star, {o}.','Quite right. Well reasoned.','Yes. Exactly as I would have put it.','Good. You were listening.'],disagree:['No, {o}. Try again.','That is not what I taught you.','I think not. Sit down.','Wrong, and also untidy.'],deflect:['We shall discuss it after lessons.','That is not a suitable subject.','Hands down, {o}.'],joke:['Hm. That was almost witty.','I shall allow one laugh. There. Done.','Very droll, {o}. Now sit up.'],
+ pleased:['Very good, {o}.','I shall mention you in my report.','You may have a biscuit.'],huffy:['Corner. Now.','I am not cross. I am disappointed.','One hundred lines, {o}.'],amused:['Ha. Once.','Oh, you are a scamp, {o}.'],chime:['Both of you. Stop that at once.','Shake hands and say sorry.','I am counting to three.'],
+ grief:['{L} always said thank you. Always. I noticed.','I shall keep {L}’s place laid at the table. Properly.'],grudge:['{L} never once sat up straight. Still. A loss.','Goodbye, {L}. Your handwriting was dreadful.'],grab:['I have you, {o}! Nobody leaves without permission!','Hold on, {o}! Hold tight and do NOT wriggle!']},
+13:{tr:{warm:.6,proud:.4,nerve:.4,wit:.6},open:{tea:'I’ve built a teapot that pours itself, {o}. It pours on the floor, but it pours.',home:'When we get home, {o}, I shall patent everything I’ve built out here. Even the fire.',jellies:'If we could bottle a jelly, {o}, think of the lamp oil!',stars:'Every star is a little furnace, {o}. Imagine the kettle you could run.',ship:'This carriage has terrible plumbing, {o}. I love it. So much to fix.',past:'I once built a mechanical butler, {o}. It resigned. Gave a month’s notice and everything.',food:'I can make bread with a steam press, {o}. It’s very flat bread.',manners:'{t} keeps tidying my workbench, {o}. I can never find anything now.',aliens:'Our new friends have four hands, {o}. Do you know how many spanners that is?',danger:'A breach is just an unplanned window, {o}. We patch it. Then we improve it.',yule:'I’m building everyone a present, {o}. They all tick. Nothing to worry about.',night:'I do my best thinking at night, {o}. Also my best explosions.',trip:'At {x} I bought nine springs and a goose, {o}. I don’t know why the goose.'},
+ agree:['Yes! Exactly! Hand me a pencil!','Brilliant, {o}. I’ll build it.','Oh, that would work. That would WORK.','Spot on. Mechanically sound.'],disagree:['No, no, the gears don’t mesh, {o}.','That would explode. I’ve tried.','I don’t think that’s how steam works.','Hm, back to the drawing board for you.'],deflect:['Hold on, I think something is smoking.','Ah! Must check a valve.','Later! Workshop! Bye!'],joke:['Ha! I’ll put that in the joke engine.','Ho! Clockwork humour. Lovely.','Ha! You’ve a gear loose, {o}. In a good way.'],
+ pleased:['A meeting of minds! And gears.','We should go into business, {o}.','Splendid. Partners!'],huffy:['Fine. I shall invent someone who agrees with me.','Hmph. Your argument has a stripped thread.','I’ll be in the workshop. Sulking productively.'],amused:['Ha! Oh, that’s good.','Ho ho! Patent that, {o}.'],chime:['I could build you both a quarrel engine. Save your voices.','Have you tried oiling it?','Both of you are wrong, but beautifully engineered.'],
+ grief:['{L} held the ladder for me. Every time.','I’ll build something for {L}. Something that lasts.'],grudge:['{L} called my inventions junk. Well. Some were.','{L} never once let me fix their watch. Farewell anyway.'],grab:['Got you, {o}! Magnetic boots! Well. Ordinary boots.','Hold on, {o}! I’ve got a clamp for exactly this!']},
+14:{tr:{warm:.6,proud:.6,nerve:0,wit:.6},open:{tea:'Tea tastes better at altitude, {o}. Well. Colder.',home:'When we get home, {o}, I shall go straight back up. In a balloon, this time.',jellies:'The jellies are just very silly little balloons, {o}. I’ve flown worse.',stars:'I’ve been closer to the stars than anyone, {o}. Until this week.',ship:'This carriage handles like a wardrobe, {o}. But a brave wardrobe.',past:'I crossed the Channel by balloon, {o}. Twice. The second time on purpose.',food:'In the gondola we ate sandwiches frozen into bricks, {o}. This is luxury.',manners:'{t} keeps asking whether I’m frightened of heights, {o}. Of HEIGHTS.',aliens:'Our new friends flew here, {o}. I want to know how. In detail.',danger:'A breach is just an open window, {o}. Mind the draught.',yule:'I once had Yuletide dinner in a thundercloud, {o}. Damp pudding.',night:'Night flying is the best flying, {o}. Nobody to see you crash.',trip:'I went up the tallest tower at {x}, {o}. It wasn’t very tall.'},
+ agree:['Rather! Couldn’t agree more.','Right you are, {o}!','Exactly what I’d say at altitude.','Hear, hear! Full lift!'],disagree:['Rubbish, {o}. That won’t fly.','Nonsense! I’ve seen it from above.','You’re losing altitude there, {o}.','Pfft. Ground thinking.'],deflect:['Wind’s changing! Must go!','Hold that thought. I’m checking the gauges.','Up, up and away!'],joke:['Ha! You’d be fun in a gondola, {o}.','Ha! That’s a high one.','Ho! I nearly fell out of my seat.'],
+ pleased:['Splendid crew, this.','You’ll make an aeronaut yet, {o}.','Full steam aloft, together!'],huffy:['Hmph. Ground-dweller.','I’m going to stand somewhere higher.','Well, I’ve been higher than this argument.'],amused:['Ha! Rather!','Oh, that’s good, {o}.'],chime:['Calm down, both of you. Think of the ballast.','Settle it in a balloon race!','Steady! You’re rocking the gondola!'],
+ grief:['{L} was the bravest person aboard, and I have flown with madmen.','I’ll fly a flag for {L}. Very high up.'],grudge:['{L} thought ballooning was silly. Well. I’ll float on without them.','Goodbye, {L}. You never did come up with me.'],grab:['Got you, {o}! I’ve held on to worse ropes!','Hold fast, {o}! Like a sandbag! A dear sandbag!']},
 };
 /* who likes whom at the start of a voyage (by CAST index; symmetric) */
-const RELINIT=[[0,10,3],[0,11,-3],[0,8,-1],[1,11,-3],[1,8,-2],[1,5,2],[2,9,-3],[2,6,2],[2,8,3],[3,5,3],[3,11,-2],[4,9,-2],[4,7,3],[6,4,-2],[7,10,3],[7,11,2],[9,5,1],[10,2,1]];
+const RELINIT=[[0,10,3],[0,11,-3],[0,8,-1],[1,11,-3],[1,8,-2],[1,5,2],[2,9,-3],[2,6,2],[2,8,3],[3,5,3],[3,11,-2],[4,9,-2],[4,7,3],[6,4,-2],[7,10,3],[7,11,2],[9,5,1],[10,2,1],[12,7,2],[12,11,2],[12,5,-2],[13,8,3],[13,2,-1],[13,1,-2],[14,10,-2],[14,0,1],[14,1,-1],[14,13,2]];
 
 /* ================= SPEAKING TURNS: a token system so bubbles don't pile up ================= */
 const SAYQ=[];
@@ -2133,6 +2227,12 @@ const SC=[
  if(p==='agree')q.push([A,'…Fair. Excellent arm, by the way.']);else if(p==='disagree')q.push([A,'That was a WEDDING present!'],[B,'Then it died a hero.']);else if(p==='joke')q.push([A,'Next time, the soup tureen. Heavier.'],[B,'Noted.']);else q.push([A,'We’ll say no more about it. Ever.']);return{q,fx:()=>bond(A,B,p)}}},
 {id:'whale',need:['any','any'],when:()=>S.t-(S.lastWhale||-999)<70,run:(A,B)=>{const q=[[A,'Did you HEAR it? The leviathan. It was singing.']],p=choosePath(B,A);
  if(p==='disagree')q.push([B,'It was the kettle.'],[A,'The kettle does not sing in E-flat minor.']);else q.push([B,'I wept. Openly.'],[A,'So did I. Don’t tell anyone.']);return{q,fx:()=>bond(A,B,p==='disagree'?'disagree':'agree')}}},
+{id:'elbows',need:[7,12],run:(A,B)=>{const q=[[B,'Percival Featherstonehaugh. Elbows.'],[A,'Miss Hatchett?! But I’m forty-three!'],[B,'Elbows.']],p=choosePath(A,B);
+ if(p==='agree')q.push([A,'…Elbows off. Yes, Miss Hatchett.'],[B,'Good boy.']);else if(p==='disagree')q.push([A,'I own half of Shropshire, you know!'],[B,'And still cannot find it on a map. Elbows.'],[A,'…Yes, Miss Hatchett.']);else if(p==='joke')q.push([A,'I’ve still got my hundred lines from 1849! Want them back?'],[B,'…You kept them? Hm. Very well. Carry on.']);else q.push([A,'Must dash! Kettle! Something!'],[B,'WALK.']);return{q,fx:()=>bond(A,B,p)}}},
+{id:'seventhvalve',need:[8,13],run:(A,B)=>{const q=[[B,'Barnaby! I’ve fitted your kettle with a seventh valve!'],[A,'It had six, Mr. Sprocket. It needed none of ’em.'],[B,'This one whistles.']],p=choosePath(A,B);
+ if(p==='agree')q.push([A,'…Here. It don’t half purr now.'],[B,'Science, Barnaby! Science and a spanner!']);else if(p==='disagree')q.push([A,'Touch my kettle again an’ I’ll shovel you in it.'],[B,'Noted. Fondly noted.']);else if(p==='joke')q.push([A,'Whistles what?'],[B,'“Rule, Britannia”. Badly.'],[A,'…Leave it in.']);else q.push([A,'Lovely. What’s that smell?'],[B,'Ah. Excuse me a moment.']);return{q,fx:()=>bond(A,B,p)}}},
+{id:'cowlake',need:[10,14],run:(A,B)=>{const q=[[B,'Sir Reginald, I flew over your famous lake last spring.'],[A,'Magnificent, wasn’t it? Discovered it myself!'],[B,'There was a cow standing in it.']],p=choosePath(A,B);
+ if(p==='agree')q.push([A,'A splendid cow! I shall name it after you.'],[B,'…Thank you. I think.']);else if(p==='disagree')q.push([A,'A cow of GREAT geographical significance!'],[B,'It was a small cow, Reginald.'],[A,'…Medium.']);else if(p==='joke')q.push([A,'Then I discovered a cow! Even better!'],[B,'Ha! I’ll drop you a sandbag of congratulations.']);else q.push([A,'Must… chart the larder.'],[B,'Coward. Wave to the cow for me.']);return{q,fx:()=>bond(A,B,p)}}},
 {id:'survivors',need:['human','human'],when:()=>S.t-(S.lastDanger||-999)<90&&(S.stats.breaches||0)>0,run:(A,B)=>{const fr=getRel(A,B)>=2,q=[[A,fr?`You grabbed my collar back there, ${B.s}. Thank you.`:'Did you see me cling to that rail? Heroic.']],p=choosePath(B,A);
  if(p==='agree')q.push([B,fr?'Couldn’t let you go. Who else would I argue with?':'Very heroic. Very white-knuckled.']);else q.push([B,'I was too busy screaming to notice, frankly.'],[A,'Fair.']);return{q,fx:()=>bond(A,B,'agree')}}},
 ];
@@ -2264,7 +2364,7 @@ const PINFO={kettle:{i:'🔥',n:'Stoking'},bellows:{i:'💨',n:'Pumping'},bakery
 const SHORT={kettle:'Kettle',bellows:'Bellows',bakery:'Bakery',horn:'Horn',cannon:'Cannon',radio:'Wireless'};
 const GM={S:1.6,A:1.3,B:1,C:.8,D:.6,F:.4};
 // by CAST index, in POSTS order: stoke · pump · bake · insult · gunnery · wireless
-const TAL=['CBCASB','FDDADB','CBBDCA','DCASCS','CAAFDC','DSCBCB','CBCBCC','BCDDAF','SABAAD','DCBBDA','BABBAB','FFFACB'];
+const TAL=['CBCASB','FDDADB','CBBDCA','DCASCS','CAAFDC','DSCBCB','CBCBCC','BCDDAF','SABAAD','DCBBDA','BABBAB','FFFACB','CBBABC','ACDCBS','BSCBAC'];
 const TALX={alien:'AABBBC',blob:'DDCACC',crystal:'CBDBDA',fungus:'DABCDC',snail:'FCCBCB',cloud:'CSFDDC',guest:'CCCDCC'};
 function tal(p,t){const i=POSTS.indexOf(t);if(i<0||!p)return'B';const row=p.alien?TALX.alien:p.xeno?TALX[p.kind]:(p.guest||p.ci==null)?TALX.guest:TAL[p.ci];return(row&&row[i])||'B'}
 function bestAt(p){const b=POSTS.map(t=>[t,GM[tal(p,t)]]).sort((a,b)=>b[1]-a[1])[0];return `Best at ${PINFO[b[0]].i} ${PINFO[b[0]].n.toLowerCase()} (${tal(p,b[0])}).`}
@@ -2295,6 +2395,9 @@ const HS={
  9:{n:'The Evil Eye',dmg:.8,cd:2.6,fx:'hex',d:'Hexed jellies take +50% damage from every gun for 6s.'},
  10:{n:'Big-Game Hunter',dmg:1.1,cd:2.4,fx:'big',d:'Double damage against the big pink brutes.'},
  11:{n:'The Withering Look',dmg:1.3,cd:3,fx:'slow',d:'Her disapproval slows a jelly to a crawl for 5s.'},
+ 12:{n:'Off the Furniture!',dmg:1,cd:2.4,fx:'scold',d:'Always goes for a jelly clinging to the deck first, and scolds it for triple damage. Small ones sometimes let go in shame.'},
+ 13:{n:'Patent Pending',dmg:.9,cd:2.4,fx:'chain',d:'Every insult ricochets to the next jelly along, and the next (60%, then 36%). He also builds and upgrades faster.'},
+ 14:{n:'Gale-Force Rebuke',dmg:.9,cd:2.2,fx:'gust',d:'Her insults come with a gale: jellies are blown backwards, and small ones can be blown clean off the deck.'},
  alien:{n:'Four-Handed Gesture',dmg:.7,cd:2.2,fx:'double',d:'Two insults at once, and sharper as his etiquette improves.'},
  blob:{n:'Family Secrets',dmg:2,cd:2,fx:'',d:'He knows exactly what stings. Strong and steady.'},
  crystal:{n:'Shattering Chord',dmg:.8,cd:2.4,fx:'splash',d:'Half damage to every jelly near the target.'},
@@ -2306,7 +2409,7 @@ const HS={
 function hornStyle(p){return(p.alien?HS.alien:p.xeno?HS[p.kind]:(p.guest||p.ci==null)?HS.guest:HS[p.ci])||HS.guest}
 
 /* the Wireless: who listens decides what you hear */
-const RP={0:'bounty',1:'ferry',2:'survey',3:'gossip',4:'ferry',5:'escort',6:'ferry',7:'muddle',8:'delivery',9:'omen',10:'survey',11:'rep',snail:'delivery',crystal:'gossip'};
+const RP={0:'bounty',1:'ferry',2:'survey',3:'gossip',4:'ferry',5:'escort',6:'ferry',7:'muddle',8:'delivery',9:'omen',10:'survey',11:'rep',12:'ferry',13:'survey',14:'escort',snail:'delivery',crystal:'gossip'};
 const RPD={bounty:'Lines up jelly bounties, and they pay 35% more.',ferry:'Lines up passenger ferries, and they pay 35% more.',survey:'Lines up chart surveys, and they pay 35% more.',escort:'Lines up balloon escorts, and they pay 35% more.',delivery:'Lines up deliveries, and they pay 35% more.',gossip:'Hears everything: offers linger twice as long.',muddle:'Mishears the price. Sometimes double. Sometimes half.',omen:'Foresees trouble: much earlier warnings, and strangers knock sooner.',rep:'Nobody refuses the Duchess: +1 extra reputation per job.'};
 const rpOf=p=>RP[p.alien?'alien':p.xeno?p.kind:p.ci];
 function radioOp(){for(const k in S.tiles){if(S.tiles[k].t!=='radio')continue;const p=OPS[k];if(p&&manned(k))return{p,k,g:tal(p,'radio'),pref:rpOf(p),m:opMul(k)}}return null}
@@ -2368,7 +2471,7 @@ function fireHorn(k,o,p,tgt,C){const st=hornStyle(p),lv=o.lv,pm=pracMul(p,'horn'
  let dmg=st.dmg*(1+.2*(lv-1))*pm*(colOn&&!isCol(p)?1.25:1);
  if(st.fx==='double'&&p.alien)dmg*=1+.5*hatSkill(p);
  if(st.fx==='cresc'){p.cr=p.crF===tgt?Math.min(4,(p.cr||0)+1):0;p.crF=tgt;dmg*=1+.35*p.cr}
- const n=st.fx==='double'?2:1;for(let i=0;i<n;i++){const ins=insultFor(p,o);shots.push({x:HBELL[k].x-C.x+i*6,y:HBELL[k].y-C.y-i*6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110+i*14,fx:st.fx,cr:p.cr})}
+ const n=st.fx==='double'?2:1;for(let i=0;i<n;i++){const ins=insultFor(p,o);if(tgt.kind==='magpie'&&Math.random()<.6)ins.s=pick(MAGINS[ins.t]);shots.push({x:HBELL[k].x-C.x+i*6,y:HBELL[k].y-C.y-i*6,f:tgt,dmg:dmg*(1+.1*ins.t),w:ins.s,wt:ins.t,sp:110+i*14,fx:st.fx,cr:p.cr})}
  snd('honk');addPrac(p,'horn',1);
  if(st.fx==='study'){const rq=S.q.find(q=>q.kind==='research');if(rq){rq.rem=Math.max(.1,rq.rem-3*pm);ft.push({x:HBELL[k].x,y:HBELL[k].y-12,s:'📜 −'+fd(3*pm)+'s study',l:45,abs:1})}}
  if(p.ci===8&&isHuman(p)&&Math.random()<.2){const c=pick(onboard().filter(q=>q!==p&&isHuman(q)));if(c)setTimeout(()=>say(c,pick(SCANDAL),1),900)}}
@@ -2386,14 +2489,18 @@ function landShot(s){const f=s.f;let dmg=s.dmg*(1+.15*cdn('tongue'))*(f.hex>0?1.
   case 'bleed':f.bleed=5;break;
   case 'slow':f.slow=5;tag=' 🐌';break;
   case 'cresc':if(s.cr>=4)tag=' ACT III!';break;
-  case 'polite':if(!f.big&&Math.random()<.16){f.hp=0;f.polite=1;ft.push({x:f.x,y:f.y-30,s:'“Oh. Sorry. I’ll go.”',l:70});return}break}
+  case 'scold':if(f.latch){dmg*=3;tag=' Off the furniture!';if(!f.big&&Math.random()<.3){knockOff(f,'Shamed clean off the deck!');toast('📏 Miss Hatchett scolded a jelly clean off the deck!')}}break;
+  case 'gust':if(f.latch){if(!f.big&&Math.random()<.25){knockOff(f,'Blown clean off the deck!');toast('💨 Miss Gusset blew a jelly clean off the deck!')}}else{const d=Math.hypot(f.x,f.y)||1,k=f.big?12:26,b=f.kind==='magpie'&&f.loot&&Object.keys(f.loot).length?-1:1;f.x+=b*f.x/d*k;f.y+=b*f.y/d*k;tag=b<0?' 💨 blown back!':' 💨'}break;
+  case 'polite':if(!f.big&&!f.kind&&Math.random()<.16){f.hp=0;f.polite=1;ft.push({x:f.x,y:f.y-30,s:'“Oh. Sorry. I’ll go.”',l:70});return}break}
+ if(f.kind==='stiff'){if(s.w){if(s.wt===2)tag=tag||' …a flicker!';else{dmg*=.35;tag=' *unmoved*'}}else dmg*=1.6}
  hurtFoe(f,dmg,s.w?`−${fd(dmg)} 💔${tag||(s.wt===2?' devastating!':Math.random()<.4?' hurt feelings':'')}`:s.crumpet?`−${fd(dmg)} 🥞`:'−'+fd(dmg)+tag);
  if(s.fx==='mark'||s.fx==='splash'){let best=null,bd=s.fx==='mark'?150:110;for(const o of foes){if(o===f)continue;const dd=Math.hypot(o.x-f.x,o.y-f.y);if(s.fx==='splash'&&dd<bd)hurtFoe(o,dmg*.5,`−${fd(dmg*.5)} 🎶`);else if(dd<bd){bd=dd;best=o}}if(best)hurtFoe(best,dmg*.4,`−${fd(dmg*.4)} 🗣️ heard about it`)}
+ if(s.fx==='chain'){let prev=f,m=.6;const hit=new Set([f]);for(let n=0;n<2;n++){let best=null,bd=170;for(const o of foes){if(hit.has(o))continue;const dd=Math.hypot(o.x-prev.x,o.y-prev.y);if(dd<bd){bd=dd;best=o}}if(!best)break;hit.add(best);const dm=dmg*m*(best.kind==='stiff'&&s.wt!==2?.35:1);hurtFoe(best,dm,`−${fd(dm)} ⚙️ ricochet`);prev=best;m*=.6}}
  if(s.crumpet){if(f.latch){if(!f.big&&Math.random()<.35){f.latch=null;const d=Math.hypot(f.x,f.y);const ux=d>1?f.x/d:Math.cos(f.ph),uy=d>1?f.y/d:Math.sin(f.ph);f.x+=ux*80;f.y+=uy*80;ft.push({x:f.x,y:f.y-34,s:'Knocked clean off the deck!',l:60});toast('🥞 A crumpet knocked the jelly clean off the deck!')}}
   else{const d=Math.hypot(f.x,f.y)||1;f.x+=f.x/d*45;f.y+=f.y/d*45}
   if(Math.random()<.3){f.pause=2.5;ft.push({x:f.x,y:f.y-30,s:'*nom nom*',l:50})}}}
 function updFoes(dt){
- if((foeT-=dt)<=0){spawnFoe();let sw=0;if(S.t>600&&Math.random()<Math.min(.45,.15+S.t/6000)){sw=1+(Math.random()<.4?1:0);for(let q=0;q<sw;q++)spawnFoe()}foeT=Math.max(8,(S.jobs.active.some(j=>j.hp!=null||j.kills)?12:28)-Math.min(12,S.t/100))+Math.random()*(20-Math.min(10,S.jobs.rep));foeT*=(RT.night?.85:1)*(RT.hallow?.8:1);toast(sw?'⚠️ A SWARM of Aether Jellies approaches!':'⚠️ An Aether Jelly approaches!')}
+ if((foeT-=dt)<=0){const f0=spawnFoe();let sw=0;if(S.t>600&&Math.random()<Math.min(.45,.15+S.t/6000)){sw=1+(Math.random()<.4?1:0);for(let q=0;q<sw;q++)spawnFoe()}foeT=Math.max(8,(S.jobs.active.some(j=>j.hp!=null||j.kills)?12:28)-Math.min(12,S.t/100))+Math.random()*(20-Math.min(10,S.jobs.rep));foeT*=(RT.night?.85:1)*(RT.hallow?.8:1);toast(sw?'⚠️ A SWARM of Aether Jellies approaches!':f0.kind==='magpie'?'⚠️ An Aether Magpie! It’s after anything shiny.':f0.kind==='stiff'?'⚠️ A Stiff-Upper Jelly approaches. It has heard it all before.':'⚠️ An Aether Jelly approaches!');foeTip()}
  const C=shipC();for(const k in CREC)CREC[k]=Math.max(0,CREC[k]-dt);
  colOn=false;for(const k in OPS){const o=S.tiles[k],p=OPS[k];if(o&&(o.t==='horn'||o.t==='cannon')&&isCol(p)&&manned(k))colOn=true}
  if(colOn&&!colWas){const c=onboard().find(isCol);if(c)say(c,pick(RALLY),3)}colWas=colOn;
@@ -2401,6 +2508,7 @@ function updFoes(dt){
   for(const s of ['hex','slow','pause','bleed'])if(f[s]>0)f[s]=Math.max(0,f[s]-dt);if(f.bleed>0)f.hp-=.55*dt;
   if(f.latch){updLatched(f,q,dt,C);continue}
   if(f.hp<=0){killFoe(q,f,C);continue}
+  if(f.kind==='magpie'){updMagpie(f,q,dt);continue}
   const ej0=escortJob(),tx=f.tb&&ej0&&ej0._pos?ej0._pos.x:0,ty=f.tb&&ej0&&ej0._pos?ej0._pos.y:0,d=Math.hypot(f.x-tx,f.y-ty)||1,sp=(f.big?11:16)*dt*(f.slow>0?.4:1)*(f.pause>0?0:1);f.x-=(f.x-tx)/d*sp;f.y-=(f.y-ty)/d*sp+(f.pause>0?0:Math.sin(S.t*2+f.ph)*.2);f.hit=Math.max(0,f.hit-dt);
   const ej=escortJob();if(ej&&ej._pos&&Math.hypot(f.x-ej._pos.x,f.y-ej._pos.y)<30){foes.splice(q,1);ej.hp--;shake=4;toast(`🎈 A jelly bumped the balloon! ${ej.hp} hit${ej.hp===1?'':'s'} left`);continue}
   if(d<TW*1.4){if(tryLatch(f))continue;foes.splice(q,1);const lost=Math.min(S.res.plant,f.big?15:5);S.res.plant-=lost;shake=10;react('hurt');toast(`🪼 The jelly nibbled our ferns! −${Math.floor(lost)}🌿`);continue}}
@@ -2408,16 +2516,16 @@ function updFoes(dt){
  if(alarm&&!LEG.tipMark&&S.t>60){LEG.tipMark=1;saveLeg();setTimeout(()=>toast('🖋️ <b>Tip:</b> tap a jelly to <b>mark</b> it. Every gun aims there, and Mrs. Peacock-Wren makes it personal.'),1500)}
  for(const k in S.tiles){const o=S.tiles[k],B=BUILD[o.t];WCD[k]=Math.max(0,(WCD[k]||0)-dt);
   if(o.t==='horn'){HEXT[k]=(HEXT[k]||0)+((alarm&&OPS[k]?1:0)-(HEXT[k]||0))*Math.min(1,dt*3);const p=OPS[k];if(p)p.shout=Math.max(0,(p.shout||0)-dt);
-   if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k])fireHorn(k,o,p,tgt,C)}
+   if(alarm&&tgt&&manned(k)&&HEXT[k]>.9&&WCD[k]<=0&&HBELL[k])fireHorn(k,o,p,hornStyle(p).fx==='scold'?(foes.find(f=>f.latch)||tgt):tgt,C)}
   else if(o.t==='cannon'){if(alarm&&tgt&&manned(k)&&WCD[k]<=0)fireCannon(k,o,OPS[k],tgt,C)}
   else if(B.weapon&&tgt&&WCD[k]<=0&&Math.hypot(tgt.x,tgt.y)<W*.95){WCD[k]=B.rate;const [i,j]=keyXY(k),p=P(i+.5,j+.5,20);shots.push({x:p.x-C.x,y:p.y-C.y,f:tgt,dmg:(B.weapon+(B.wup||0)*(o.lv-1))*(colOn?1.25:1),sp:o.t==='mortar'?200:330,big:o.t==='mortar'})}}
  for(let q=shots.length-1;q>=0;q--){const s=shots[q];if(foes.indexOf(s.f)<0){shots.splice(q,1);continue}const dx=s.f.x-s.x,dy=s.f.y-s.y,d=Math.hypot(dx,dy),sp=s.sp*dt;
   if(d<sp+8){shots.splice(q,1);landShot(s);continue}
   s.x+=dx/d*sp;s.y+=dy/d*sp;s.a=Math.atan2(dy,dx)}}
 function killFoe(q,f,C){foes.splice(q,1);if(f===MARK)MARK=null;S.stats.kills++;snd('pop');if(!f.polite)react('kill');
- const r={wood:4+Math.floor(Math.random()*5),stone:3+Math.floor(Math.random()*4),plant:2};if(S.done.smelting)r.iron=2;if(f.big)for(const k in r)r[k]*=3;{const pm=(1+.4*tier('pirate'))*(RT.night?1.25:1)*(f.polite?.5:1);for(const k in r)r[k]=Math.max(1,Math.round(r[k]*pm))}for(const k in r)S.res[k]+=r[k];
+ const r={wood:4+Math.floor(Math.random()*5),stone:3+Math.floor(Math.random()*4),plant:2};if(S.done.smelting)r.iron=2;if(f.big)for(const k in r)r[k]*=3;if(f.kind==='stiff')for(const k in r)r[k]*=2;if(f.kind==='magpie')for(const k in r)r[k]=Math.ceil(r[k]/2);{const pm=(1+.4*tier('pirate'))*(RT.night?1.25:1)*(f.polite?.5:1);for(const k in r)r[k]=Math.max(1,Math.round(r[k]*pm))}const back=f.loot&&Object.keys(f.loot).length;if(back)for(const k in f.loot)r[k]=(r[k]||0)+f.loot[k];for(const k in r)S.res[k]+=r[k];
  if(f.polite){const rv=onboard().find(p=>p.ci===4&&isHuman(p));if(rv)setTimeout(()=>say(rv,pick(['Oh! It worked! Sorry. It WORKED!','Thank you ever so much for leaving!','What a reasonable jelly. Very understanding.']),2),400)}
- toast((f.polite?'🙏 The jelly apologised, and left. ':f.latch?'🎩 Jelly prised off the deck! ':'🎩 Jelly routed! ')+Object.keys(r).map(k=>ICON[k]+r[k]).join(' '));for(let k=0;k<26;k++)parts.push({x:C.x+f.x,y:C.y+f.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:40,c:f.polite?'#fff6e0':k%2?'#c9a0ff':'#ffd0f0',t:'f'});parts.push({x:C.x+f.x,y:C.y+f.y,vx:0,vy:0,l:26,L:26,c:'ring',t:'p',r:4,vr:3,col:'220,160,255'});render()}
+ toast((f.kind==='magpie'?(back?'🐦 Magpie downed! It dropped everything it stole. ':'🐦 Magpie downed! '):f.kind==='stiff'?'🎩 The Stiff-Upper Jelly finally lost its composure! ':f.polite?'🙏 The jelly apologised, and left. ':f.latch?'🎩 Jelly prised off the deck! ':'🎩 Jelly routed! ')+Object.keys(r).map(k=>ICON[k]+r[k]).join(' '));for(let k=0;k<26;k++)parts.push({x:C.x+f.x,y:C.y+f.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:40,c:f.kind==='magpie'?(k%2?'#f4f2ee':'#3a6ad0'):f.kind==='stiff'?(k%2?'#a8b8d0':'#e8eef6'):f.polite?'#fff6e0':k%2?'#c9a0ff':'#ffd0f0',t:'f'});parts.push({x:C.x+f.x,y:C.y+f.y,vx:0,vy:0,l:26,L:26,c:'ring',t:'p',r:4,vr:3,col:'220,160,255'});render()}
 function updLatched(f,q,dt,C){const k=f.latch,[i,j]=keyXY(k);if(!has(i,j)||S.breach[k]){foes.splice(q,1);return}
  const p=P(i+.5,j+.5,10);f.x=p.x-C.x;f.y=p.y-C.y;f.hit=Math.max(0,f.hit-dt);
  if(f.hp<=0){killFoe(q,f,C);return}
@@ -2429,7 +2537,7 @@ function drawMark(x,y,r,t){ctx.save();ctx.strokeStyle='rgba(255,100,80,.95)';ctx
  ctx.font="bold 11px 'IM Fell English SC',serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';const ty=y-r*2.1-4;ctx.strokeText('🖋️ marked',x,ty);ctx.fillStyle='#ffc0b0';ctx.fillText('🖋️ marked',x,ty);ctx.restore()}
 function drawCrumpet(x,y,t){ctx.save();ctx.translate(x,y);ctx.rotate(t*9);ctx.scale(1,.72);ctx.fillStyle='#d9a050';ctx.beginPath();ctx.arc(0,0,5.5,0,7);ctx.fill();ctx.strokeStyle='#8a5a2a';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#7a4a1a';for(const [a,b] of [[-2,-1],[1.5,-2],[0,1.5],[2.5,1],[-2.5,2]]){ctx.beginPath();ctx.arc(a,b,.8,0,7);ctx.fill()}ctx.restore()}
 function drawFoes(t){const C=shipC();
- for(const f of foes){let x=C.x+f.x,y=C.y+f.y;const r=f.big?22:14;if(f.latch){const [i,j]=keyXY(f.latch),p=P(i+.5,j+.5,10);x=p.x;y=p.y}drawJelly(f,x,y,r,t);f._sx=x;f._sy=y;
+ for(const f of foes){let x=C.x+f.x,y=C.y+f.y;const r=f.big?22:f.kind==='magpie'?15:14;if(f.latch){const [i,j]=keyXY(f.latch),p=P(i+.5,j+.5,10);x=p.x;y=p.y}if(f.kind==='magpie')drawMagpie(f,x,y,r,t);else drawJelly(f,x,y,r,t);f._sx=x;f._sy=y;
   if(f===MARK)drawMark(x,y,r,t);
   const ic=(f.hex>0?'🧿':'')+(f.slow>0?'🐌':'')+(f.bleed>0?'🪱':'')+(f.pause>0?'🥞':'');if(ic){ctx.font='11px serif';ctx.textAlign='center';ctx.fillText(ic,x,y+r+16)}}
  const showW=new Set();for(let q=shots.length-1,n=0;q>=0&&n<2;q--)if(shots[q].w){showW.add(shots[q]);n++}
@@ -2622,6 +2730,12 @@ function drawHat(c,x,y,t){const hat=c.hat,top=y-4.4,st=()=>{ctx.strokeStyle=OUT;
  else if(hat==='tiara'){ctx.fillStyle='#e8c36a';ctx.beginPath();ctx.moveTo(x-3,top+.6);for(let q=0;q<=6;q++)ctx.lineTo(x-3+q*1.1,top+.6-(q%2?1.4:q===3?3:2.2));ctx.lineTo(x+3.6,top+.6);ctx.closePath();ctx.fill();ctx.strokeStyle='#8a6a14';ctx.lineWidth=.35;ctx.stroke();for(const [gx,gc] of [[x+.3,'#e04a8a'],[x-1.9,'#7ad0ff'],[x+2.5,'#7ad0ff']]){ctx.fillStyle=gc;ctx.beginPath();ctx.arc(gx,top-.6,.55,0,7);ctx.fill()}if(Math.sin(t*2.3+c.ph)>.94){ctx.fillStyle='#fff';ctx.fillRect(x+.1,top-3.6,.4,1.6);ctx.fillRect(x-.5,top-3,1.6,.4)}}
  else if(hat==='flowers'){ctx.fillStyle='#d9b070';ctx.beginPath();ctx.ellipse(x+.3,top,7,1.8,0,0,7);ctx.fill();st();ctx.beginPath();ctx.arc(x+.3,top,3.8,Math.PI,0);ctx.fill();for(const [dx,cc] of [[-2.6,'#e05a6a'],[.3,'#f0e070'],[3,'#a070e0']]){ctx.fillStyle=cc;ctx.beginPath();ctx.arc(x+dx,top-2.4,1.5,0,7);ctx.fill()}}
  else if(hat==='deer'){ctx.fillStyle=blk('#7a6a4a');ctx.beginPath();ctx.ellipse(x+.3,top,4.8,3.4,0,Math.PI,0);ctx.fill();st();ctx.beginPath();ctx.moveTo(x+4.6,top);ctx.lineTo(x+7,top+1);ctx.lineTo(x+4,top+.8);ctx.fill();ctx.beginPath();ctx.moveTo(x-4,top);ctx.lineTo(x-6.4,top+1);ctx.lineTo(x-3.6,top+.8);ctx.fill();ctx.strokeStyle='rgba(60,40,20,.5)';ctx.lineWidth=.35;for(let q=-3;q<=3;q+=1.5){ctx.beginPath();ctx.moveTo(x+q,top-3);ctx.lineTo(x+q,top);ctx.stroke()}}
+ else if(hat==='prim'){ctx.translate(x+.6,top+.3);ctx.rotate(.12);ctx.fillStyle='#1c222c';ctx.beginPath();ctx.ellipse(0,0,6.2,1.5,0,0,7);ctx.fill();st();const pg=ctx.createLinearGradient(-3.2,0,3.2,0);pg.addColorStop(0,'#3e4a5e');pg.addColorStop(.5,'#2a3242');pg.addColorStop(1,'#1a1f2a');ctx.fillStyle=pg;ctx.fillRect(-3.2,-3.6,6.4,3.6);ctx.strokeStyle=OUT;ctx.lineWidth=.45;ctx.strokeRect(-3.2,-3.6,6.4,3.6);ctx.fillStyle='#2a3242';ctx.beginPath();ctx.ellipse(0,-3.6,3.2,.8,0,0,7);ctx.fill();ctx.fillStyle='#0c0c10';ctx.fillRect(-3.2,-1.5,6.4,1.1);ctx.strokeStyle='#cfc8b8';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-4.8,-3.4);ctx.lineTo(1.4,-.7);ctx.stroke();ctx.fillStyle='#ece4d2';ctx.beginPath();ctx.arc(-4.8,-3.4,.65,0,7);ctx.fill()}
+ else if(hat==='aviator'){ctx.fillStyle='#6a4224';ctx.beginPath();ctx.ellipse(x-.2,y-1.4,5.1,4.5,0,Math.PI*1.02,Math.PI*1.98);ctx.lineTo(x+4.7,y-.7);ctx.lineTo(x-4.9,y-.5);ctx.closePath();ctx.fill();st();
+  ctx.beginPath();ctx.moveTo(x-3.7,y-1);ctx.quadraticCurveTo(x-4.8,y+2.6,x-2.5,y+3.5);ctx.lineTo(x-1.3,y+.2);ctx.closePath();ctx.fill();st();
+  ctx.strokeStyle='rgba(255,220,170,.28)';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(x-.4,y-1.6,3.6,3.5,4.9);ctx.stroke();ctx.strokeStyle='#3a2210';ctx.lineWidth=.4;ctx.beginPath();ctx.moveTo(x-.3,y-5.8);ctx.quadraticCurveTo(x+1.5,y-3.6,x+2,y-1.2);ctx.stroke();
+  ctx.fillStyle='#c99a3b';ctx.beginPath();ctx.arc(x+.9,y-3.5,1.7,0,7);ctx.arc(x+3.5,y-3.3,1.5,0,7);ctx.fill();ctx.fillStyle='#8ad8e8';ctx.beginPath();ctx.arc(x+.9,y-3.5,1,0,7);ctx.arc(x+3.5,y-3.3,.9,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+.5,y-4,.5,.5);
+  const fl=Math.sin(t*5+(c.ph||0));ctx.strokeStyle='#f2ecde';ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-1.4,y+4.8);ctx.quadraticCurveTo(x-6,y+4.2+fl,x-9.6,y+2.4+fl*1.6);ctx.stroke();ctx.strokeStyle='#d8cfb8';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(x-8.6,y+1.6+fl*1.5);ctx.lineTo(x-9.8,y+3.4+fl*1.6);ctx.stroke();ctx.lineCap='butt'}
  ctx.restore()}
 
 /* ================= SPEECH BUBBLES: named, roomier, readable ================= */
@@ -2747,6 +2861,7 @@ function arrive(X){const T=XC[X.k];S.stats.trips=(S.stats.trips||0)+1;S.stats['t
  d.onclick=e=>{const b=e.target.closest('[data-topt]');if(!b||b.disabled||d.dataset.done)return;const o=opts[+b.dataset.topt];if(o.c&&!afford(o.c))return;d.dataset.done=1;if(o.c)pay(o.c);let msg='';if(o.g){gain(o.g);msg=`${T.i} ${o.l}: ${gainStr(o.g)}`}if(o.fx)msg=o.fx()||msg;if(msg)toast(msg);snd('clink');save();render();d.remove()}}
 {const st=document.createElement('style');st.textContent=`.tripc .etext::first-letter{font-size:inherit;float:none;padding:0;font-family:inherit}.tripc .etext{font-size:14px}.topts{display:flex;flex-direction:column;gap:6px;margin-top:4px}.topts .ebtn{text-align:left;padding:8px 12px;background:linear-gradient(#fbf3de,#e2cd9f);color:var(--ink);border:1.5px solid #8a6a2a;box-shadow:0 2px 0 #6b4a14}.topts .ebtn:first-child{border-color:var(--copper);box-shadow:0 2px 0 #6b4a14,0 0 10px #e8c36a88}.topts .ebtn b{font-family:'IM Fell English SC',serif;font-weight:normal;font-size:16px}.topts .ebtn small{display:block;font-family:'IM Fell English',serif;font-size:12px;line-height:1.3;opacity:.9;margin-top:2px}.topts .ebtn:disabled{filter:grayscale(1);opacity:.5}.topts .ebtn.alt small span{text-shadow:none}`;document.head.appendChild(st)}
 window.__dbg.lines=()=>{const out=[];const ob=onboard();for(const p of ob)for(const tp of ['tea','home','jellies','stars','ship','past','food','manners','aliens','danger','yule','night','trip'])out.push(vline(p,'open',ob[0]===p?ob[1]:ob[0],tp));for(const p of ob)for(const k of ['agree','disagree','deflect','joke','pleased','huffy','amused','chime','grab'])out.push(vline(p,k,ob[0]===p?ob[1]:ob[0]));for(const p of ob)out.push(insultFor(p,{lv:1}).s);return out};
+window.__dbg.foe=k=>{window.__fkind=k;const f=spawnFoe();window.__fkind=null;foeTip();return f.kind};window.__dbg.cam=v=>{th=v};window.__dbg.info=()=>({ob:onboard().map(q=>q.s+':'+q.ci+(q.op?'@'+S.tiles[q.op].t:'')),hs:onboard().map(q=>hornStyle(q).n),foes:foes.map(f=>(f.kind||(f.big?'big':'jelly'))+(f.latch?'@':'')+(f.loot?'L'+JSON.stringify(f.loot):'')+' hp'+f.hp.toFixed(1)),kills:S.stats.kills,res:Object.fromEntries(Object.entries(S.res).map(([k,v])=>[k,Math.round(v)])),log:[...document.querySelectorAll('#log .toast')].map(e=>e.textContent.slice(0,110))});
 window.__dbg.trip=k=>{spawnTrip();if(k&&TRIP){TRIP.k=k;TRIP.name=pick(XC[k].names)}};window.__dbg.arrive=()=>{if(TRIP){const X=TRIP;TRIP=null;arrive(X)}};window.__dbg.TRIP=()=>TRIP;
 
 /* ================= LOOP ================= */
@@ -2820,7 +2935,7 @@ function frame(now){
  drawBalloon(t);drawFoes(t);drawMeteors();drawBanner(t);
 }
 function drawParts(t,behind){let add=false;const mode=a=>{if(a!==add){add=a;ctx.globalCompositeOperation=a?'lighter':'source-over'}};
- for(let q=parts.length-1;q>=0;q--){const p=parts[q];if(p.c==='x'){parts.splice(q,1);continue}const isB=p.c==='steam'||p.c==='bubble'||p.c==='smoke'||p.c==='wake';if(isB!==behind)continue;
+ for(let q=parts.length-1;q>=0;q--){const p=parts[q];if(p.c==='x'){parts.splice(q,1);continue}const isB=p.c==='wake';if(isB!==behind)continue;
   if(p.c==='ember'){p.x+=p.vx+Math.sin(t*5+p.l*.2)*.25;p.y+=p.vy;p.vy*=.985;p.l--;if(p.l<=0){parts.splice(q,1);continue}mode(true);const a=Math.min(1,p.l/45)*(.65+.35*Math.sin(t*30+p.l));ctx.globalAlpha=a*.5;const R=5*Math.max(.8,Z);ctx.drawImage(glowTex('255,140,50',true),p.x-R,p.y-R,R*2,R*2);ctx.globalAlpha=a;ctx.fillStyle='#ffd890';ctx.fillRect(p.x-.8,p.y-.8,1.6,1.6);continue}
   if(p.c==='smoke'||p.c==='steam'){p.x+=p.vx;p.y+=p.vy;p.l--;if(p.l<=0){parts.splice(q,1);continue}mode(false);const st=p.c==='steam';p.r+=st?.12:.08;const R=p.r*(st?Math.max(.7,Z):1)*2.1;ctx.globalAlpha=Math.min(1,st?p.l/110*1.25:p.l/180*1.7);ctx.drawImage(st?puffTex('232,232,240','255,255,255'):puffTex('70,62,66','120,110,112'),p.x-R,p.y-R*.92,R*2,R*1.84);continue}
   if(p.c==='wake'){p.x+=p.vx;p.y+=p.vy;p.l--;if(p.l<=0){parts.splice(q,1);continue}mode(true);const R=p.r*3;ctx.globalAlpha=p.h?p.l/120:p.l/140;ctx.drawImage(glowTex(p.h?'200,140,255':'255,210,150'),p.x-R,p.y-R,R*2,R*2);continue}
