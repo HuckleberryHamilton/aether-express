@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aether Express">
+<meta name="theme-color" content="#1b120b">
 <title>The Aether Express</title>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -202,6 +209,10 @@ button{cursor:pointer;font-family:inherit}
 .ecrest{animation:crest 4s ease-in-out infinite}@keyframes crest{50%{box-shadow:inset 0 -4px 8px #0006,0 3px 0 #4a3010,0 6px 14px #0008,0 0 26px #ffe08a88}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{display:table;margin:-4px auto 4px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#efe0bd;--fs-ink:#2b1a0e;--fs-dim:#6b5236;--fs-btn:#5a3720;--fs-btn-ink:#f6dc90;--fs-soft:#dcc492;--fs-line:#c99a3b;--fs-font:"IM Fell English";--fs-head:"IM Fell English SC"}
+#intro button[data-fs][hidden]{display:none}#intro button[data-fs]{font-size:15px;padding:7px 18px}#rev{margin:12px 0 -6px;text-align:center;font-size:12px;opacity:.65}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -262,6 +273,8 @@ button{cursor:pointer;font-family:inherit}
   <p>Gather what drifts by. Grow, build and research. Enlarge the carriage. Perhaps, one day, steam our way home.</p>
   <div id="legacy"></div>
   <button id="start">Adjust Monocle &amp; Begin</button>
+  <button data-fs hidden>Full screen</button>
+  <div id="rev">rev 14</div>
 </div></div>
 
 <script>
@@ -3198,5 +3211,6 @@ function drawParts(t,behind){let add=false;const mode=a=>{if(a!==add){add=a;ctx.
 render();requestAnimationFrame(loop);
 })();
 </script>
+<script src="/brand/fullscreen.js" data-title="A Grander Porthole"></script>
 </body>
 </html>
